@@ -1,0 +1,322 @@
+# SXPNE — цены и скидки Steam · Xbox · PlayStation · Nintendo · Epic Games Store (Android)
+
+Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
+
+Версия: **1.4** (`versionCode 5`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+
+> **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
+> Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
+> Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.4
+
+- **«Раздачи», «Steam vs Epic», «Бюджет» — отдельные глобальные страницы без переключателя площадок S/X/E/P/N**: на этих трёх вкладках `PlatformSwitcher` скрыт, у каждой своя шапка («Раздачи», «Steam vs Epic», «Бюджет») и компактная круглая кнопка «Обновить». На основных вкладках **Поиск / Новинки / Скидки / Избранное** переключатель S/X/E/P/N остался как был.
+- **Вкладка «Раздачи»** (глобальная): сразу все доступные источники — **Epic Games Store** (недельные раздачи с таймером «осталось …» и ценой «обычно $…»), **Steam** (бесплатные предложения: «забери бесплатно» / free-to-keep) и **GOG** (бесплатные игры каталога). Чипы-источники «Все / Epic Games / Steam / GOG», карточка с обложкой, бейджами «Бесплатно» / «Скоро» и магазина, таймером и кнопкой **«Забрать»** (ссылка на магазин), понятное пустое состояние. Кэш TTL 10 минут, при сбое сети — последний снимок с пометкой «сохранённые данные», ошибки источников показываются по-отдельности. Amazon Prime Gaming, PS Plus, Xbox Game Pass и Nintendo Switch Online не подключены — публичного API без авторизации нет (см. «Ограничения»).
+- **Вкладка «Steam vs Epic»** (глобальная, доступна всегда — и при активной Xbox / PlayStation / Nintendo, без верхнего переключателя): сравнивает только **Steam** и **Epic Games Store**. «Steam: X ₽» / «Epic: Y ₽» и бейдж **«Дешевле в Epic» / «Дешевле в Steam» / «Одинаковая цена» / «Нет в Epic» / «Нет в Steam»** (для недоступных в РФ — «Недоступно в РФ»). По умолчанию сравниваются «Скидки» обоих магазинов, по запросу — параллельный поиск в Steam и Epic (совпадение по нормализованному названию). Кэш TTL 5 минут, fallback.
+- **Вкладка «Бюджет»** (глобальная): поле **«Цена до, ₽»** и локальный фильтр платформ внутри вкладки — чипы **«Все / Steam / Xbox / PS / Epic / Nintendo»** (одиночный выбор, по умолчанию «Все»; это не верхний `PlatformSwitcher`). Показывает игры **со скидкой** в пределах суммы, сортировка **«Сначала дешёвые»**, карточки с обложкой, названием, ценой, скидкой и площадкой. Для площадок с ценами в $ сумма пересчитывается по курсу ЦБ РФ (кэш 6 часов, fallback — 83 ₽/$). Кэш страниц TTL 5 минут на площадку, при сбое — кэш с пометкой.
+- **Свои цвета у трёх глобальных страниц — не зависят от выбранной площадки S/X/E/P/N**:
+  - **«Steam vs Epic»** — плавный перелив между цветами Steam (`#1A9FFF` / `#66C0F4`) и Epic (белый `#FFFFFF` / тёмно-серый `#2A2A2A`): фон (Canvas с двумя встречно движущимися бликами), акценты, чипы, карточки и градиентная линия под шапкой; фаза перелива — `rememberCompareAccentPhase()` (цикл 16 с, ~14 обновлений/с), текст на акценте тёмный `#06111E` (контраст ≥ 5:1 на всех фазах);
+  - **«Раздачи»** — фиолетовая страница (`#8A2BE2` / `#9B59B6`, фон, шапка, чипы, карточки), `onAccent` белый;
+  - **«Бюджет»** — рыже-оранжевая страница (`#FF8C00` / `#FFA500`, фон, шапка, чипы, карточки), `onAccent` тёмный `#1F1200` (контраст ≈ 7:1).
+  Палитры задаются через `CompositionLocalProvider(LocalPlatformPalette provides …)` на входе каждого экрана (`DealsPalette`, `BudgetPalette`, `comparePalette(phase)`) — `InkBackground`, `GlassSurface`, `ExtraChip`, `PlatformToggleChip` и карточки перекрашиваются автоматически. **Основные вкладки** (Поиск / Новинки / Скидки / Избранное) остаются в цвете текущей площадки (`PlatformPalette`).
+- **Нижняя навигация**: 7 вкладок — Поиск, Новинки, Скидки, Steam vs Epic, Раздачи, Бюджет, Избранное; панель прокручивается по горизонтали и сама подъезжает к активной вкладке. Активная вкладка — всегда в цвете своей страницы: основные — `PlatformPalette` текущей площадки, «Steam vs Epic» — тот же перелив Steam ↔ Epic (синхронная фаза), «Раздачи» — фиолетовый, «Бюджет» — оранжевый.
+- Платформы, кэш TTL 5 минут, `FilterSheetDialog`, `PlatformSwitcher` (на основных вкладках), `CatalogRequest`, `PlatformPalette`, Room v5 (favorites, price_history, search_history) и `minSdk 24` не менялись — Steam / Xbox / Epic / PlayStation / Nintendo работают как в 1.3.
+
+## Что нового в 1.3
+
+- **PlayStation Store**: поиск, каталог «Новинки / Скидки / Топ со скидкой», жанры PlayStation Store, платформа **PS5 / PS4**, плашка «В PS Plus» (Essential / Extra / Premium) и фильтр-чип **PS Plus**, издания, скриншоты, «Где купить → PlayStation Store». Цены — регион US в долларах, подписи `-X%`.
+- **Обложки PlayStation**: `media` из GraphQL + запасной вариант из **`personalizedMeta.media`** (у части товаров `categoryGridRetrieve` обложки нет — она догружается через `getSearchResults` и кэшируется), а если картинки так и нет — аккуратная заглушка: тёмный квадрат в цветах площадки с крупной буквой **P**.
+- **Nintendo eShop**: поиск, каталог «Новинки / Скидки / Топ со скидкой», жанры, платформа **Nintendo Switch / Nintendo Switch 2**, бесплатные (Free-to-Play), бейдж **Nintendo Switch Online** (если у игры есть данные `nsoFeatures`), скриншоты, «Где купить → Nintendo eShop», цены в долларах.
+- **Единый бейдж скидки** для всех площадок: `-X%`, а если процент неизвестен — `-$X` по разнице цен. Парсер PlayStation больше не принимает сумму вида `-$9.99` за процент.
+- **Бейджи не наезжают друг на друга**: строка бейджей в карточке теперь переносится (`FlowRow`): `-40%` + «В PS Plus Premium» / «Nintendo Switch Online» / «Скоро в продаже».
+- **Новый экран загрузки SXPNE**: неоновая планета Земля в центре, по орбите вращаются пять спутников-букв **S / X / P / N / E** в цветах площадок, сверху крупный логотип **SXPNE** (S — синий, X — зелёный, P — голубой, N — красный, E — белый), подпись «Цены, скидки и маркетплейсы для Steam, Xbox, PlayStation, Nintendo и Epic.» и строка «© 2026 BLACKBOX DEV · SXPNE. Все права защищены.». Анимация — один бесконечный переход, перерисовывается только Canvas.
+- **Совместимость и оптимизация**: `minSdk 24` (Android 7.0–17), проверки `Build.VERSION.SDK_INT` для каналов уведомлений (API 26+) и разрешения `POST_NOTIFICATIONS` (API 33+), release-сборка с R8 и `shrinkResources`, кэш страниц TTL 5 мин, префетч «Скидок» и «Новинок», маленькие обложки в списках (320×180) и большие в деталях, стабильные ключи `LazyColumn` (`appId`) и `derivedStateOf`/`remember` для фильтров.
+- **Пять площадок в переключателе**: бейдж слева вверху — **S** (синий) ↔ **X** (зелёный) ↔ **E** (белый) ↔ **P** (яркий электрик-голубой) ↔ **N** (фирменный красный `#E60012`). Выбор сохраняется; меняется весь экран: акцент, шапка, каталог, поиск, избранное, виджет и уведомления.
+
+## Площадки
+
+| Площадка | Буква | Цвет | Цены | Источник |
+|---|---|---|---|---|
+| Steam | S | синий `#2F7CF6` | ₽ | `store.steampowered.com` API + HTML `search/results` |
+| Xbox (Microsoft Store) | X | зелёный `#2BBF55` | USD (регион RU) | HTML-ленты `/ru-ru/store/.../games/xbox\|pc`, `storeedgefd` поиск, `displaycatalog` детали |
+| Epic Games Store | E | белый на `#2A2A2A` | ₽ | GraphQL `store.epicgames.com/graphql` |
+| PlayStation Store | P | голубой `#00A8FF` | USD (регион US) | GraphQL `web.np.playstation.com` (persisted queries), SSR-страница товара, `api` CTA |
+| Nintendo eShop | N | красный `#E60012` | USD (регион US) | Algolia-индекс магазина `store_all_products_en_us` + `api.ec.nintendo.com/v1/price` |
+
+Избранное, целевые цены, уведомления, история поиска и виджет — **раздельные для каждой площадки**. Виджет показывает избранное площадки, выбранной последней (стили `widget_bg` / `widget_bg_xbox` / `widget_bg_epic` / `widget_bg_playstation` / `widget_bg_nintendo`).
+
+## Что умеет
+
+- **Поиск** игр по названию (Steam — также по `appid`), мгновенный с задержкой 650 мс, история запросов чипсами, фильтры «Все / Скидки / Бесплатно», сортировка, pull-to-refresh, скелетоны.
+- **Новинки** и **Скидки** — постранично по 50 с бесконечной прокруткой, счётчик «Показано N из M игр», «Сбросить (N)» при активных фильтрах.
+- **Раздачи** (глобальная страница без S/X/E/P/N) — бесплатные игры Epic Games (недельные раздачи), Steam и GOG сразу: чипы-источники, таймер «осталось X д X ч» (обновляется раз в минуту), кнопка «Забрать», пустое состояние с понятным текстом, кэш 10 минут.
+- **Steam vs Epic** (глобальная страница без S/X/E/P/N, только Steam и Epic) — сравнение цен Steam и Epic, бейджи «Дешевле в Epic» / «Дешевле в Steam» / «Нет в Epic» / «Нет в Steam», поиск по названию в обоих магазинах, кэш 5 минут.
+- **Бюджет** (глобальная страница без S/X/E/P/N) — «Цена до, ₽» + локальный фильтр «Все / Steam / Xbox / PS / Epic / Nintendo»: скидки до суммы, сортировка «Сначала дешёвые», пересчёт $ по курсу ЦБ (fallback 83 ₽/$), кэш 5 минут на площадку.
+- **Единый лист фильтров** (`FilterSheetDialog`): тёмная карточка 24 dp, бордер, тень, ширина ~88 %, высота ≤ 560 dp, скролл, пункт сброса вверху, активный пункт подсвечен цветом площадки с галочкой. Используется для жанров, платформы, языка (Steam), скидки, цены, сортировки, выбора площадки и действий в избранном.
+- **Единая карточка игры**: обложка 16:9 (128×72) с заглушкой-буквой площадки и бейджем магазина, название в 2 строки, бейджи скидки / NEW / «Скоро в продаже» / «В PS Plus» / «Nintendo Switch Online» (с переносом), зачёркнутая старая цена, строка «экономия …», сердечко.
+- **Шапка каталогов**: переключатель площадки, заголовок в одну строку, короткий подзаголовок, «Обновить» справа; чипы фильтров в одну линию с горизонтальным скроллом + иконка сортировки; «Сбросить (N)».
+- **Экран игры**: обложка 16:9 (с заглушкой-буквой), крупная цена со свечением, скидка и плашка экономии, «Где купить» (Steam — FunPay / Playerok / GGSell; Xbox — Microsoft Store; Epic — Epic Games Store; PlayStation — PlayStation Store; Nintendo — Nintendo eShop), «О игре», скриншоты с полноэкранным просмотром, метаданные (дата, жанры, разработчик, Metacritic, возрастной рейтинг, русский язык), «История цен» с мини-графиком, целевая цена, «Поделиться», «Обновить цену». Для Xbox — платформы Xbox/PC и издания; для PlayStation — PS5/PS4, издания и PS Plus; для Nintendo — Nintendo Switch / Switch 2 и Nintendo Switch Online.
+- **Избранное** (Room v5): сортировка, ручная проверка цен, импорт вишлиста Steam, изменение цены с момента добавления, целевая цена, цена маркетплейса для игр Steam «Недоступно в РФ».
+- **Уведомления**: снижение цены и достижение целевой цены; фоновая проверка WorkManager ~каждые 6 часов; ручной запуск в избранном; выключаются в «О приложении».
+- **Виджет** на домашний экран: до 5 игр избранного активной площадки с ценами и скидками.
+- **Пометка «Недоступно в РФ»** у Steam — с поиском цен на маркетплейсах; у Xbox/Epic/PlayStation/Nintendo — без сторонних маркетплейсов.
+- **Экран загрузки SXPNE**: планета с орбитой и пятью спутниками-буквами площадок, логотип SXPNE, подпись и копирайт.
+
+## Архитектура площадок
+
+```
+GamePlatform (STEAM | XBOX | EPIC | PLAYSTATION | NINTENDO)
+  ├── id, shortLetter (S/X/E/P/N), title, appTitle, storeHint, defaultCurrency
+  ├── диапазоны appId: Steam < 500 000 000, PlayStation 500 000 000+,
+  │                    Xbox 1 000 000 000+, Epic 1 900 000 100+, Nintendo — отрицательные (−2 000 000 000 …)
+  └── fromAppId(appId) — определяет площадку игры
+
+SteamRepository (фасад)
+  ├── searchGames(term, platform)          → Steam / XboxRepository / EpicRepository / PlayStationRepository / NintendoRepository
+  ├── getCatalogPage(request, start, platform, forceRefresh)
+  │     ├── Steam       → SteamApi.searchPage + Jsoup (HTML results_html) + кэш страниц + офлайн-кэш
+  │     ├── Xbox        → XboxRepository (HTML window.__List__) + клиентская сортировка
+  │     ├── Epic        → EpicRepository (GraphQL searchStore) + сортировка по цене/скидке
+  │     ├── PlayStation → PlayStationRepository (GraphQL categoryGridRetrieve, sales30/productReleaseDate)
+  │     └── Nintendo    → NintendoRepository (Algolia) + сортировка по цене/скидке
+  └── getGameDetails(appId)                → Steam appdetails / Xbox displaycatalog / Epic catalogOffer /
+                                             PlayStation SSR + CTA / Nintendo Algolia-хит + price API
+
+CatalogRequest (единый для всех)
+  mode (NEW_RELEASES | SPECIALS), topSellers, onlyFree, sortBy,
+  genreTag (Steam), os, language (Steam), xboxGenre, xboxDevice (Xbox), epicGenre (Epic),
+  psGenre, psPlatform (PlayStation), nintendoGenre, nintendoPlatform (Nintendo)
+```
+
+- **Кэш страниц** у каждого репозитория в памяти: ключ «запрос + страница», TTL 5 минут (`forceRefresh = true` при «Обновить» и pull-to-refresh). При ошибке сети отдаётся последняя сохранённая страница; у Steam первая нефильтрованная страница дублируется в офлайн-кэш `CatalogCache` (SharedPreferences).
+- **Префетч**: при открытии поиска «Скидки» и «Новинки» активной площадки начинают грузиться заранее (`MainViewModel.prefetchCatalogs`); следующая страница догружается за 1 экран до конца списка.
+- **Модель `Game`** едина: цена, старая цена, скидка, `platform`, `productId`, `supportedPlatforms`, `editions`, `platforms` (ОС/консоли), `reviewPercent`/`reviewLabel`, `subscriptionIncluded` (Game Pass / PS Plus), `subscriptionNote` (тариф PS Plus), `nsoFeatures` (Nintendo Switch Online), `comingSoon`, `regionRestricted`, `storeUrl`, `screenshots`, `ageRating` и т.д.
+- **Задел на будущее**: новые площадки подключаются значением в `GamePlatform`, репозиторием по контракту выше и ветками в UI (фильтры, подписи, «Где купить», виджет, уведомления).
+
+## Вкладки 1.4: Раздачи, Бюджет, Steam vs Epic
+
+```
+DealsRepository (TTL 10 мин, кэш + fallback на последний снимок)
+  ├── Epic  → freeGamesPromotions: активные/будущие раздачи, endDate → таймер, originalPrice → «обычно $…»
+  ├── Steam → SteamRepository.getSteamFreePromos() (search/results: specials=1 & maxprice=free)
+  └── GOG   → catalog.gog.com/v1/catalog (price=between:0,0, демо и саундтреки отфильтрованы)
+DealsViewModel → DealsScreen («Раздачи»: глобальная страница без PlatformSwitcher — сразу все источники,
+                                фильтр-чипы Все/Epic/Steam/GOG, таймер раз в минуту, «Забрать»)
+
+RateRepository (курс ЦБ РФ cbr-xml-daily.ru, TTL 6 ч, fallback 83 ₽/$)
+BudgetViewModel → BudgetScreen («Бюджет»: глобальная страница без PlatformSwitcher — «Цена до, ₽» и
+                                 локальный одиночный фильтр «Все / Steam / Xbox / PS / Epic / Nintendo»;
+                                 скидки ≤ суммы, «Сначала дешёвые», кэш 5 мин на площадку, fallback)
+  └── getCatalogPage(CatalogRequest(mode = SPECIALS), start = 0, count = 50, platform) по выбранной площадке
+      (для «Все» — по всем пяти; уже загруженные площадки берутся из кэша)
+
+CompareViewModel → CompareScreen («Steam vs Epic»: глобальная страница без PlatformSwitcher, только Steam и Epic)
+  ├── по умолчанию: «Скидки» Steam (50) + «Скидки» Epic (40), матчинг по нормализованному названию
+  ├── поиск: searchGames(query) параллельно в Steam и Epic
+  ├── вердикт: EPIC_CHEAPER / STEAM_CHEAPER / SAME / NOT_IN_EPIC / NOT_IN_STEAM / EPIC_REGION
+  └── кэш 5 мин на запрос и для списка скидок, fallback на последний снимок
+
+Свои палитры глобальных страниц (PlatformPalette.kt; CompositionLocalProvider(LocalPlatformPalette provides …)):
+  ├── DealsPalette   → фиолетовый #8A2BE2 / #9B59B6, onAccent белый
+  ├── BudgetPalette  → оранжевый #FF8C00 / #FFA500 / #FFB74D, onAccent #1F1200
+  └── comparePalette(phase) → косинусный перелив Steam (#1A9FFF / #66C0F4) ↔ Epic (#FFFFFF / #2A2A2A),
+        onAccent #06111E; rememberCompareAccentPhase() — фаза 0→1 за 16 с (шаг 70 мс)
+  └── фон «Steam vs Epic» — Box + Canvas с двумя радиальными бликами (Steam сверху, Epic снизу),
+        фаза читается в фазе отрисовки (rememberInfiniteTransition 14 с) — без рекомпозиции списка
+
+AppNavigation
+  ├── нижняя панель (7 вкладок, всегда): Поиск · Новинки · Скидки · Steam vs Epic · Раздачи · Бюджет · Избранное
+  ├── горизонтальный скролл + автопрокрутка к активной вкладке
+  ├── PlatformSwitcher (S/X/E/P/N) — только на основных вкладках: Поиск, Новинки, Скидки, Избранное
+  ├── на глобальных страницах «Раздачи», «Steam vs Epic», «Бюджет» переключателя площадок нет — своя шапка
+  └── активная вкладка — в цвете своей страницы: основные — LocalPlatformPalette (площадка),
+        S vs E — comparePalette(фаза), Раздачи — DealsPalette, Бюджет — BudgetPalette
+```
+
+### Источники
+
+**Steam**
+- `GET /api/storesearch/?term=...&cc=ru&l=russian` — поиск; `GET /api/appdetails?appids=...&filters=...` — детали (запасной `cc=us` для регионально закрытых игр).
+- `GET /search/results/?start=&count=&sort_by=&specials=&filter=&tags=&os=&supportedlang=&cc=ru&l=russian&infinite=1` — каталог: `sort_by=Released_DESC|Discount_DESC|Price_ASC|Price_DESC`, `specials=1`, `filter=topsellers`, `tags=<id>`, `os=win|mac|linux`, `supportedlang=russian|english|...`; ответ — HTML в `results_html`, разбор Jsoup (цена, скидка, платформы из `platform_img`, отзывы из `data-tooltip-html`).
+- `api.steampowered.com/IWishlistService/GetWishlist/v1` и `steamcommunity.com/id/{vanity}/?xml=1` — импорт вишлиста.
+
+**Xbox / Microsoft Store**
+- HTML-ленты `https://www.microsoft.com/ru-ru/store/{new|deals|top-paid|top-free}/games/{xbox|pc}?Category=...&skipitems=...` — JSON `window.__List__` (50 карточек, `totalProducts`). Хоррор — через поисковый API.
+- `https://storeedgefd.dsx.mp.microsoft.com/v9.0/search?...&deviceFamily=Windows.Xbox&mediaType=games` — поиск.
+- `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=...&market=RU&languages=ru-RU` — детали, версии, издания, скриншоты.
+- Для лент отключаются `Accept-Encoding` и `Accept-Language` (см. `noCompressionForStoreInterceptor` в `AppContainer.kt`): с ними ответ ~10 с, без них ~1 с.
+
+**Epic Games Store**
+- `POST https://store.epicgames.com/graphql` — `Catalog.searchStore` (каталог/поиск: `country`, `locale`, `count` ≤ 40, `start`, `sortBy`, `sortDir`, `category=games/edition/base`, `onSale`, `comingSoon`, `freeGame`, `tag`, `keywords`) и `Catalog.catalogOffer(namespace, id, locale)` (детали + `price(country:)`).
+- Жанры — id тегов из `tags { groupName = genre }`: Хоррор 1218, Симуляторы 1393, Экшен 1216, Приключения 1117, RPG 1367, Шутеры 1210, Стратегии 1115, Гонки 1212, Спорт 1283, Файтинги 1344, Платформеры 1151, Инди 1263, Головоломки 1298.
+- Картинки CDN уменьшаются через `?w=...&h=...&resize=1&auto=webp` (spt-assets — `?resize=1&w=...&h=...`).
+
+**PlayStation Store**
+- GraphQL веб-магазина: `POST https://web.np.playstation.com/api/graphql/v1/op` с persisted query (`extensions.persistedQuery.sha256Hash`), заголовки `x-apollo-operation-name`, `apollo-require-preflight: true`, `apollographql-client-name: @sie-ppr-web-store/app`, `apollographql-client-version: 0.115.0`, `X-PSN-Store-Locale-Override: en-us`; регион `US`.
+  - `getSearchResults` — persisted-query хэш `PS_HASH_SEARCH` (из `local.properties` → `BuildConfig`, в исходниках/репозитории не хранится; поиск; в ответе есть `personalizedMeta.media` — запасные обложки);
+  - `categoryGridRetrieve` — `PS_HASH_GRID` (каталог; `filterBy`: `productGenres:<KEY>`, `targetPlatforms:PS5|PS4`, `webBasePrice:0-0`; сортировка `sales30` / `productReleaseDate`);
+  - `productRetrieveForCtasWithPrice` — `PS_HASH_CTA` (точная цена, скидка `savingTag`/`displayDiscountText` только в формате с `%`, тариф PS Plus).
+  - Категории: PS5 — `4cbf39e2-5749-4970-ba81-93a489e4570c`, PS4 — `44d8bb20-653e-431e-8ad0-c0a365f68d2f`, все скидки — `3f772501-f6f8-49b7-abac-874a88ca4897`.
+- Детали: SSR-страница `https://store.playstation.com/en-us/product/{id}` — описание, жанры, дата, языки, скриншоты, издания (`mfeUpsell#productEdition`), PS Plus-бейдж.
+- Обложки: роли `media` (`SIXTEEN_BY_NINE_BANNER`, `EDITION_KEY_ART`, `GAMEHUB_COVER_ART`, …), затем `personalizedMeta.media`, затем догрузка через поиск (`enrichCovers`), в UI — заглушка-буква **P**. Скриншоты — роли `SCREENSHOT`.
+- Цены — в долларах (регион US). Если `displayDiscountText` пришёл суммой (`-$9.99`), процент считается из `basePriceValue`/`discountedValue` — в бейдже всегда `-X%`.
+
+**Nintendo eShop**
+- Algolia магазина: `POST https://{ALGOLIA_APP_ID}-dsn.algolia.net/1/indexes/*/queries`, заголовки `X-Algolia-Application-Id` и `X-Algolia-API-Key` — публичный search-only ключ фронтенда nintendo.com берётся из `local.properties` (`sxpne.algoliaAppId` / `sxpne.algoliaApiKey`) → `BuildConfig`, в исходниках и репозитории не хранится; индекс `store_all_products_en_us`.
+- Фильтры (`facetFilters`): `productType:Games`, `priceRangeFilter:On sale` (скидки), `availability:New releases` (новинки), `platform:Nintendo Switch` / `platform:Nintendo Switch 2`, `gameGenres.code:<CODE>`; бесплатные — `numericFilters=price.finalPrice=0`.
+- Коды жанров: `ACTION`, `ADVENTURE`, `ROLE_PLAYING`, `SHOOTING`, `SIMULATION`, `STRATEGY`, `RACING`, `SPORTS`, `PUZZLE`, `FIGHTING`, `PARTY`, `MUSIC`, `TABLETOP`, `EDUCATION`, `TRAINING`.
+- Свежая цена/скидка: `GET https://api.ec.nintendo.com/v1/price?country=US&lang=en&ids=<NSUID>` (`sales_status`, `regular_price`, `discount_price`).
+- Обложки и скриншоты: Cloudinary `https://assets.nintendo.com/image/upload/w_320,h_180,c_fill,q_auto,f_auto/<productImage>` (списки), `w_1280,h_720` (детали), `productGallery` (только `resourceType = image`).
+- Данные о консолях — `corePlatforms` (`Nintendo Switch`, `Nintendo Switch 2`), о Nintendo Switch Online — `nsoFeatures` (например, `Save Data Cloud`).
+
+**Раздачи, бюджет и сравнение (вкладки 1.4)**
+- **Epic Games, недельные раздачи**: `GET https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US` — `data.Catalog.searchStore.elements[]`: `title`, `id`, `keyImages` (`OfferImageWide`), `price.totalPrice` (`originalPrice`, `discountPrice`), `promotions.promotionalOffers` (`startDate`/`endDate` — текущая раздача) и `promotions.upcomingPromotionalOffers` (будущие). Ссылка: `https://store.epicgames.com/en-US/p/<productSlug>` (для «загадок» — `urlSlug` или `/free-games`).
+- **Steam, бесплатные предложения**: `GET /search/results/?query&start=0&count=50&specials=1&maxprice=free&cc=ru&l=russian&infinite=1` — HTML в `results_html`, разбор существующим `parseSearchHtml`.
+- **GOG, бесплатные игры**: `GET https://catalog.gog.com/v1/catalog?limit=24&order=desc:trending&productType=in:game&price=between:0,0&countryCode=US&locale=en-US&currencyCode=USD` — `products[]`: `title`, `slug`, `storeLink`, `coverHorizontal`, `price.baseMoney/finalMoney`. Демо и саундтреки отфильтрованы.
+- **Amazon Prime Gaming, PS Plus, Xbox Game Pass** — не подключены: публичного API без авторизации нет (см. «Ограничения»).
+- **Курс USD/RUB**: `GET https://www.cbr-xml-daily.ru/daily_json.js` (`Valute.USD.Value`), кэш 6 часов, при недоступности — фиксированный `83.0 ₽/$`.
+- **Steam vs Epic**: данные берутся из существующих `SteamRepository.getCatalogPage` («Скидки» Steam и Epic) и `searchGames(term, STEAM|EPIC)`; сопоставление — по нормализованному названию (нижний регистр, без `™ ® ©` и знаков препинания, пробелы схлопнуты).
+
+## Тема и площадки
+
+- Тёмный фон `#050607`, стеклянные поверхности, зелёные пилюли скидок; акцент берётся из `LocalPlatformPalette`.
+- **Steam** — синий `#2F7CF6`; **Xbox** — зелёный `#2BBF55`; **Epic** — белый `#FFFFFF` на тёмно-сером `#2A2A2A/#1F1F1F`; **PlayStation** — яркий электрик-голубой `#00A8FF` (не путать с синим Steam), текст на акценте тёмный; **Nintendo** — фирменный красный `#E60012`, текст на акценте белый.
+- Dynamic Color отключён; `minSdk 24`, `targetSdk 35`.
+
+## Структура
+
+```
+app/src/main/java/com/kofe/steampricetracker/
+├── data/
+│   ├── api/          # DTO и Retrofit-клиент Steam (search/results с maxprice, appdetails, поиск, вишлист)
+│   ├── local/        # Room v5: избранное, история цен, история поиска (по площадкам); CatalogCache
+│   ├── marketplace/  # FunPaySource, PlayerokSource, GgselSource, MarketplaceService
+│   └── repository/   # SteamRepository (фасад), XboxRepository, EpicRepository, PlayStationRepository, NintendoRepository,
+│                     # DealsRepository (Раздачи, TTL 10 мин), RateRepository (курс ЦБ)
+├── domain/           # PriceMonitor; модели Game, GamePlatform, CatalogModels (жанры/фильтры), Money
+├── notifications/    # NotificationHelper
+├── widget/           # PriceWidgetProvider (стили Steam/Xbox/Epic/PlayStation/Nintendo)
+├── work/             # PriceCheckWorker
+├── ui/
+│   ├── components/   # FilterSheetDialog, GameCard, Glass, PlatformSwitcher, Skeleton, ExtraChip/PlatformToggleChip/ExtraRefreshPill
+│   ├── screens/      # Splash (SXPNE: планета + орбита), Search, Catalog, Favorites, Details,
+│   │                 # DealsScreen (+DealsViewModel), BudgetScreen (+BudgetViewModel), CompareScreen (+CompareViewModel)
+│   ├── navigation/   # NavHost и плавающая нижняя панель (7 вкладок в скролле; «Раздачи», «Steam vs Epic», «Бюджет» — глобальные без PlatformSwitcher)
+│   └── theme/        # Палитры площадок (Steam/Xbox/Epic/PlayStation/Nintendo)
+├── AppContainer.kt   # DI вручную, миграции Room, интерцептор магазина
+├── MainViewModel.kt  # дочерние VM для каждой площадки, прогрев каталогов
+└── MainActivity.kt
+```
+
+## База данных (Room, версия 5)
+
+- `favorites` — избранное: цены, скидка, регион, `targetPriceCents`, `addedPriceCents`, снимок маркетплейса, `lastNotifiedPriceCents`, `platform` (STEAM/XBOX/EPIC/PLAYSTATION/NINTENDO), `productId` (ProductId Microsoft Store, `namespace:offerId` Epic, productId PlayStation, NSUID Nintendo).
+- `price_history` — снимки цен.
+- `search_history` — недавние запросы с `platform`.
+- Миграции: `1→2`, `2→3`, `3→4`, `4→5` (площадка и productId в избранном, пересоздание истории поиска с platform).
+
+## Сборка и запуск
+
+### Android Studio (рекомендуется)
+1. Откройте папку `C:\KOFE` в Android Studio (File → Open).
+2. Дождитесь Gradle Sync.
+3. Подключите телефон по USB с USB-отладкой или создайте эмулятор.
+4. Нажмите **Run ▶**.
+
+### Через консоль (JDK 21)
+
+```powershell
+$env:JAVA_HOME='C:\KOFE\tools\jdk21\jdk-21.0.13.1+2'
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+cd C:\KOFE
+.\gradlew.bat :app:assembleDebug --no-daemon --console=plain      # debug
+.\gradlew.bat :app:assembleRelease --no-daemon --console=plain    # подписанный release (R8 + shrinkResources)
+```
+
+- Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.4, `versionCode 5`.
+- Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
+
+## Защита релиза
+
+- **R8/ProGuard (release)**: `isMinifyEnabled = true`, `isShrinkResources = true`, `isDebuggable = false`; правила — `app/proguard-rules.pro` (сохраняются только Room, WorkManager, Retrofit/OkHttp/GraphQL, `kotlinx.serialization`, компоненты из манифеста и виджет; остальное обфусцируется, отладочная информация об исходниках и номерах строк вырезана: `-renamesourcefileattribute SourceFile`, без `LineNumberTable`/`SourceFile` в `-keepattributes`). По `mapping.txt`: из 108 классов `com.kofe.steampricetracker.*` 81 обфусцирован (`SteamRepository → n2.G0`, `NintendoRepository → n2.F`, `CompareScreenKt → t2.*` и т. д.), с исходными именами оставлены только `MainActivity`, `SteamTrackerApp`, `PriceWidgetProvider`, `PriceCheckWorker`, Retrofit-интерфейс `SteamApi` и DTO сериализации.
+- **AndroidManifest (release)**: `android:allowBackup="false"`, `android:usesCleartextTraffic="false"`, `debuggable=false` (подтверждено `aapt2 dump xmltree` и merged-манифестом; `application-debuggable` в badging отсутствует). Весь трафик — только HTTPS; сетевой лог OkHttp включается только в debug (`isDebuggable`/`BuildConfig.DEBUG`) и в release-сборке интерсептор не создаётся.
+- **Секреты и ключи**: в коде, ресурсах и `build.gradle.kts` нет паролей, токенов и приватных URL. Пароли keystore и публичные клиентские идентификаторы магазинов (Algolia Nintendo, persisted-query хэши PlayStation) вынесены в `local.properties` (в `.gitignore`) → читаются в `BuildConfig` (`ALGOLIA_*`, `PS_HASH_*`) для сборки; подпись release — keystore `sxpne-release.jks` (CN=SXPNE), не debug.
+- **Аудит APK** (`release/SXPNE.apk`, 2,15 МБ, 148 записей): нет `local.properties`, `.hprof`, `build*.log`, исходников `.kt/.java`, `mapping.txt`, путей `C:\KOFE`, `Users\IA`, пароля keystore и имён файлов проекта; `META-INF/README.md` — документация библиотеки jsoup, не исходники приложения. `classes.dex` обфусцирован R8.
+- **Публикация**: в публичный репозиторий идут только `README.md`, `LICENSE`, `.gitignore`, `screenshots/` (без исходников, `app/src`, `build.gradle*`, `gradle/`, keystore и логов). APK — только через **GitHub Releases (тег `v1.4.0`, ассет `SXPNE.apk`)**, не в корень репозитория. `.gitignore` исключает `local.properties`, `*.hprof`, `build*.log`, `.gradle/`, `.kotlin/`, `build/`, `*.jks`, `*.keystore`, `keystore.properties`, `/release/`, `*.apk`.
+- **Бренд и копирайт**: © 2026 BLACKBOX DEV · SXPNE. Все права защищены. — на сплэше (строка внизу под подписью), в README и в `LICENSE` (проприетарная лицензия «All rights reserved / Proprietary — BLACKBOX DEV / SXPNE», не MIT/Apache). Все скриншоты в `screenshots/` подписаны водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev» (диагональный в центре) и «SXPNE · BLACKBOX DEV» (внизу слева).
+
+## Репозиторий и релиз
+
+- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (21 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.4.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2 257 472 байт, versionCode 5, versionName 1.4, CN=SXPNE).
+
+## Проверка
+
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.4 (versionCode 5)** и debug во время разработки:
+
+- **Нет PlatformSwitcher на новых вкладках**: на «Раздачах», «Steam vs Epic» и «Бюджете» переключателя S/X/E/P/N в шапке нет — только свой заголовок и круглая кнопка «Обновить»; при этом на «Поиске» / «Новинках» / «Скидках» / «Избранном» переключатель площадок на месте (проверено при активной Xbox — зелёная палитра).
+- **Вкладка «Раздачи»** (глобальная, все источники сразу): 9 раздач — Epic Games PlateUp! с таймером «осталось 8 ч 22 мин» и кнопкой «Забрать», GOG (Knytt Classic, Lumina Veil, Painkiller RTX), Steam (The Holiday Express — «обычно 169 руб», Train Sim World 7…); чипы «Все / Epic Games / Steam / GOG», счётчик «Бесплатно сейчас: 9», пустое состояние с понятным текстом, кэш 10 минут.
+- **Вкладка «Steam vs Epic»** (глобальная): открывается при активной площадке **Xbox** (без переключателя S/X/E/P/N, без условного скрытия); по умолчанию «Скидки обоих магазинов» (86 игр, «Steam: … / Epic: Нет в Epic»); поиск «Cyberpunk 2077» — «Steam: Недоступно в РФ / Epic: 600 ₽» с бейджем «Нет в Steam», «Cyberpunk 2077: Призрачная свобода» — «Нет в Epic»; «Сбросить» возвращает список скидок.
+- **Вкладка «Бюджет»** (глобальная): «Цена до 1000 ₽» и локальные чипы «Все / Steam / Xbox / PS / Epic / Nintendo»; «Все» — 107 игр, Steam — 33 игры (PAYDAY 2 −90% 38 ₽, Slime Rancher 79 ₽, ASTRONEER 110 ₽, ICARUS 140 ₽…), PS — 12 игр с пересчётом $ по курсу ЦБ 83,45 ₽/$ («Курс: 1 $ = 83,45 ₽ (ЦБ РФ)»); сортировка «Сначала дешёвые», карточки с ценой, скидкой и площадкой.
+- **Свои цвета 3 глобальных страниц** (release 1.4, проверено на TECNO KG5n при активных Epic и Xbox на основных вкладках — при переключении площадки цвета не меняются):
+  - **«Steam vs Epic»** — фон и акценты переливаются Steam ↔ Epic: замер по пикселям линии шапки на одном экране с разницей 5 с — `#90CCF1` → `#E4E5E6` (синий → белый), фон `#0C151A` / `#0D171C`; активная вкладка «S vs E» в панели — синяя/белая в такт; текст тёмный/белый читается на всех фазах.
+  - **«Раздачи»** — фиолетовая (`bg #120D1B`, линия `#9040D8`), одинакова при активной Epic и Xbox; активная вкладка «Раздачи» в панели фиолетовая.
+  - **«Бюджет»** — оранжевая (`bg #1A130C`, линия `#FF9800`), одинакова при активной Epic и Xbox; активная вкладка «Бюджет» в панели оранжевая; контраст текста на оранжевом акценте тёмный `#1F1200`.
+  - **Плавность**: `dumpsys gfxinfo` на «Steam vs Epic» за 6 с — 368 кадров (~61 к/с), janky 14 (3,8%), p50 7 мс, p90 14 мс, p99 17 мс, пропущенных vsync и медленных кадров UI/отрисовки — 0.
+  - **Основные вкладки** остались в цвете площадки: Epic — белая (активная вкладка «Поиск»), Xbox — зелёная (активная «Скидки»), PlatformSwitcher S/X/E/P/N на месте.
+- **Нижняя навигация**: 7 вкладок всегда (Поиск, Новинки, Скидки, S vs E, Раздачи, Бюджет, Избранное), горизонтальный скролл, автопрокрутка к активной вкладке, активная вкладка — в цвете своей страницы (основные — площадка, S vs E — перелив, Раздачи — фиолетовый, Бюджет — оранжевый).
+- **Регресс 5 площадок** (release 1.3/1.4): переключатель S/X/E/P/N на основных вкладках, каталоги Steam / Xbox / Epic / PlayStation / Nintendo, единые листы фильтров, карточки, избранное, «Где купить», кэш — без изменений; Room v5, `FilterSheetDialog`, `CatalogRequest`, `PlatformPalette`, `minSdk 24`.
+- **Сплэш SXPNE** и экран игры — без изменений (сплэш: планета, орбита, логотип SXPNE, подпись и строка «© 2026 BLACKBOX DEV · SXPNE. Все права защищены.»).
+- **Усиленный release 1.4** (R8 + `shrinkResources`, `isDebuggable = false`, подписан keystore CN=SXPNE, 2,15 МБ, versionCode 5) установлен поверх предыдущей сборки 1.4 (та же подпись) на TECNO KG5n; проверено после обфускации:
+  - **5 платформ**: Xbox (старт приложения), Steam «Скидки» (обложки, цены, скидки), Epic «Скидки» (50 из 2869), PlayStation «Скидки» (50 из 4543 — GraphQL хэши из `BuildConfig.PS_HASH_*` работают), Nintendo «Скидки» (50 из 6442 — Algolia из `BuildConfig.ALGOLIA_*` работает); все изображения по HTTPS загружаются при `usesCleartextTraffic=false`.
+  - **Фильтры и карточка игры**: лист «Жанр» (`FilterSheetDialog`) открывается; экран игры Tomb Raider I–III Remastered (Nintendo) загружает обложку, цены, скидку −90%, метаданные и кнопку магазина — сериализация/Retrofit после R8 работают.
+  - **3 глобальные вкладки**: «Раздачи» — 9 раздач (PlateUp! Epic с таймером «осталось 7 ч 37 мин», GOG, Steam), фиолетовая палитра; «Бюджет» — «Цена до 1000 ₽», 108 игр, курс ЦБ 83,45 ₽/$, оранжевая палитра; «Steam vs Epic» — 86 игр, «ELDEN RING — Steam: 2339 руб / Epic: Нет в Epic», перелив Steam↔Epic.
+  - **Избранное** (Room v5) и навигация: вкладка открывается, переключатель площадок S/X/E/P/N на основной вкладке «Избранное» на месте; `AndroidRuntime:E` в logcat — без ошибок.
+- **Release 1.4**: подписанный APK (2,15 МБ, `minifyEnabled` + `shrinkResources`, versionCode 5), установлен поверх предыдущей сборки 1.4 (та же подпись) на TECNO KG5n.
+
+Фактические скриншоты (папка `screenshots/`; новые вкладки — 1.4, остальные — 1.3, экраны площадок не менялись; на все нанесены водяные знаки «SXPNE · BLACKBOX DEV · @mister/dev»):
+
+| Файл | Что на нём |
+|---|---|
+| `deals.png` | «Раздачи» без PlatformSwitcher: PlateUp! (Epic Games, таймер, «Забрать»), GOG, Steam, чипы источников |
+| `budget.png` | «Бюджет» без PlatformSwitcher: «Цена до 1000 ₽», чипы «Все / Steam / Xbox / PS / Epic / Nintendo», курс ЦБ, «107 игр» |
+| `budget-steam.png` | «Бюджет» с локальным фильтром Steam: «Найдено 33 игр» (PAYDAY 2 38 ₽, Slime Rancher 79 ₽, ASTRONEER 110 ₽…) |
+| `budget-ps.png` | «Бюджет» с локальным фильтром PS: 12 игр в $ с пересчётом по курсу ЦБ 83,45 ₽/$ |
+| `compare.png` | «Steam vs Epic» без PlatformSwitcher (активна Xbox): «Скидки обоих магазинов», «Steam: … / Epic: Нет в Epic» |
+| `compare-search.png` | «Steam vs Epic»: поиск «Cyberpunk 2077», цены Steam/Epic и бейджи «Нет в Steam» / «Нет в Epic» |
+| `compare-page-xbox.png` | «Steam vs Epic» 1.4 при активной Xbox: собственная палитра Steam ↔ Epic (фон-перелив, синяя линия шапки), активная вкладка «S vs E» синяя |
+| `compare-page-phase-white.png` | Тот же экран через 5 с: фаза перелива ушла к Epic (линия шапки `#E4E5E6` — белая), цвета не зависят от Xbox |
+| `deals-page-xbox.png` | «Раздачи» 1.4 при активной Xbox: фиолетовая страница (`#8A2BE2` / `#9B59B6`), активная вкладка фиолетовая |
+| `budget-page-xbox.png` | «Бюджет» 1.4 при активной Xbox: оранжевая страница (`#FF8C00` / `#FFA500`), «Цена до 1000 ₽», 107 игр, активная вкладка оранжевая |
+| `splash-sxpne.png` | Экран загрузки SXPNE: планета, орбита, спутники S/X/P/N/E, логотип, подпись, копирайт |
+| `steam-specials.png` | Steam «Скидки» |
+| `xbox-specials.png` | Xbox «Скидки» |
+| `epic-specials.png` | Epic Games «Скидки» (37 из 2283) |
+| `ps-specials.png` | PlayStation «Скидки» (50 из 4543) |
+| `ps-filter-platform-sheet.png` | PlayStation: лист «Платформа» (Все платформы / PS5 / PS4) |
+| `ps-filter-platform.png` | PlayStation: «Хоррор» + PS5, обложки RE4 и S.T.A.L.K.E.R. 2, бейджи без наложения |
+| `ps-details.png` | Карточка Resident Evil 4: PS4/PS5, издания, скриншоты, «Где купить → PlayStation Store» |
+| `nintendo-specials.png` | Nintendo «Скидки» (50 из 6442) |
+| `nintendo-filter-genre-sheet.png` | Nintendo: лист «Жанр» |
+| `nintendo-details.png` | Карточка игры Nintendo: обложка, скидка −90%, жанры, платформы, скриншоты |
+
+## Ограничения
+
+- **Раздачи**: Epic — публичный `freeGamesPromotions` без авторизации (недельные раздачи, у активных есть `endDate` → таймер; у «загадок» цена 0/0 — бейдж «Бесплатно» без старой цены); Steam — `search/results` (`specials=1&maxprice=free`, без даты окончания — таймер не показывается); GOG — бесплатные игры каталога (в основном freeware, демо и саундтреки отфильтрованы). **Amazon Prime Gaming, PS Plus и Xbox Game Pass не подключены** — публичного API без авторизации у них нет. Кэш 10 минут; при сбое сети показывается последний снимок с пометкой «сохранённые данные», ошибки источников выводятся отдельной строкой.
+- **Steam vs Epic**: вкладка глобальная (доступна всегда, без верхнего переключателя площадок), но сравнивает только Steam и Epic Games Store. Матчинг по точному нормализованному названию (без `™ ® ©`, регистра и знаков препинания) — если названия в магазинах отличаются (издание, подзаголовок, локализация), игра попадёт в список как «Нет в Epic» / «Нет в Steam»; цены сравниваются в рублях (Steam RU и Epic RU), поэтому для регионально закрытых в Steam игр показывается «Steam: Недоступно в РФ» и вердикт по наличию в Epic. Кэш 5 минут на запрос и для списка скидок, fallback — последний снимок.
+- **Бюджет**: локальный фильтр «Все / Steam / Xbox / PS / Epic / Nintendo» — одиночный выбор (не верхний `PlatformSwitcher`); в режиме «Все» учитываются первые 50 игр ленты «Скидки» каждой из пяти площадок, в режиме одной площадки — только её 50 игр (кэш 5 минут на площадку, «Обновить» сбрасывает кэш, переключение чипа догружает только нужную площадку); только игры со скидкой > 0 и ценой > 0; для Xbox / PlayStation / Nintendo сумма в ₽ пересчитывается по курсу ЦБ (`cbr-xml-daily.ru`, кэш 6 часов; при недоступности — фиксированный 83 ₽/$), сортировка — по цене в рублях. Смена суммы пересчитывает список без повторной загрузки.
+- `storesearch` Steam не отдаёт цену у бесплатных, регионально недоступных и ещё не вышедших игр — они уточняются через `appdetails` (параллельно, до 5 запросов, с кэшем).
+- Steam не применяет `maxprice` при `specials=1`, поэтому фильтры «Скидка N%+» и «Цена до …» применяются локально к уже загруженным играм (и к странице, и к списку на экране).
+- Xbox: HTML-ленты не поддерживают серверную сортировку — цена/скидка сортируются по загруженной странице; Game Pass доступен только как фильтр по бейджу «Включено» на странице; цены в долларах (регион RU Microsoft Store отдаёт USD).
+- Epic: GraphQL отдаёт не более 40 игр за запрос (пагинация `start`), `specials` не поддерживается — «Скидки» это `onSale=true`; региональные заглушки (999 999 ₽+) помечаются «Недоступно в РФ». Epic GraphQL может быть недоступен из РФ-сетей и через VPN отвечает нестабильно — в приложении понятные сообщения и повтор.
+- PlayStation: регион US, цены в долларах; persisted query-хэши публичные, но при их смене Sony часть запросов может отвечать ошибкой (в приложении — понятное сообщение и повтор). `personalizedMeta` приходит только в ответе поиска, поэтому для товаров ленты без обложки она догружается поиском (до 6 карточек на страницу, с кэшем); если обложки нет — заглушка-буква **P**. CDN картинок `image.api.playstation.com` может быть недоступен из некоторых сетей.
+- Nintendo: регион US, цены в долларах; Algolia-индекс — публичный поисковый индекс nintendo.com (search-only ключ); жанры фильтруются только по кодам `gameGenres.code`, часть старых игр может не иметь жанра/обложки; «Nintendo Switch Online» — это признак наличия функций NSO (`nsoFeatures`), а не подписка-каталог; сортировка по цене/скидке — по загруженной странице; `api.ec.nintendo.com` и `assets.nintendo.com` могут быть недоступны из отдельных сетей.
+- Постраничный поиск Steam отдаёт HTML внутри JSON (`results_html`) — при изменении разметки экран покажет ошибку с кнопкой «Повторить».
+- Фоновая проверка WorkManager не гарантирует точное время (Doze/энергосбережение).
+- FunPay/Playerok/GGSell — неофициальные источники (парсинг), только для Steam-игр «Недоступно в РФ»; автопокупка и оплата не реализованы.
+- Иконка: исходник `C:\KOFE\icon.png`, из него собраны `drawable-nodpi/ic_launcher_foreground_img.png` и `mipmap-*/ic_launcher.png`.
+
+---
+
+© 2026 BLACKBOX DEV · SXPNE. Все права защищены.
