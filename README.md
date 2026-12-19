@@ -2,11 +2,24 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.5** (`versionCode 6`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.6** (`versionCode 7`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.6
+
+- **UI-полировка**:
+  - **Шапка каталогов «Новинки»/«Скидки»**: заголовок больше не обрезается («Нови…», «Новинки Ste…») — переключатель площадок и заголовок с подзаголовком выровнены в одну строку без лишних промежутков, а «Обновить» стал компактной круглой кнопкой (`ExtraRefreshPill`), освободив место под заголовок. Проверено на PlayStation: «Новинки» и подзаголовок «PlayStation» видны целиком.
+  - **Экран игры**: бейджи «Недоступно в РФ» и скидка вынесены из строки с названием в отдельный переносимый ряд (`FlowRow`) под ним — длинные названия не сжимаются.
+  - **Строка поиска**: заглушка в каталогах — «Поиск в «Новинках»/«Скидках»: название, AppID или ID»; в «Поиске» — короткая «Название игры или AppID».
+- **Код-чистка (без изменения поведения)**:
+  - `CatalogScreen.kt` разбит: `CatalogTab`, `CatalogUiState`, `CatalogViewModel` → `CatalogViewModel.kt` (экран 1348 → ~900 строк); фильтрация и поиск по списку — чистые функции `matchesCatalogQuery()` и `CatalogUiState.displayedGames()` в `CatalogFiltering.kt`.
+  - `DetailsScreen.kt` разбит: `DetailsUiState`, `DetailsViewModel` → `DetailsViewModel.kt` (экран 1451 → 1337 строк).
+  - Удалён мёртвый код: `RefreshPill`, `getNewReleases()`, `getSpecials()`, `SteamApi.featuredCategories()`, DTO `FeaturedCategoriesResponse` / `FeaturedCategoryItemDto` / `FeaturedCategoryContainerDto` и их маппер; подчищены неиспользуемые импорты.
+- **Юнит-тесты (JVM, без Android)**: добавлены `testImplementation` (JUnit 4.13.2, `kotlinx-coroutines-test` 1.9.0, `kotlinx-serialization-json` 1.7.3) и 5 тестовых классов — **31 тест, 0 падений**: `CatalogFilteringTest` (10 — поиск по названию/AppID/ProductId, пустой запрос, фильтры скидки и цены, сортировки), `MoneyTest` (8), `GamePlatformTest` (5), `NormalizeTitleTest` (4), `CatalogModelsTest` (4). Запуск: `gradlew :app:testDebugUnitTest`.
+- **Версия**: **1.6** (`versionCode 7`), релиз **v1.6.0**. R8/обфускация, подпись CN=SXPNE, `allowBackup=false`, `usesCleartextTraffic=false`, Room v5, `FilterSheetDialog`, `PlatformSwitcher`, `PlatformPalette`, `CatalogRequest`, `minSdk 24`, 5 площадок, 3 глобальные вкладки с их цветами и поиск по всем регионам из 1.5 — без изменений.
 
 ## Что нового в 1.5
 
@@ -246,7 +259,8 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.5, `versionCode 6`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6, `versionCode 7`.
+- Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
 ## Защита релиза
@@ -261,11 +275,18 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.5.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2 273 856 байт, versionCode 6, versionName 1.5, CN=SXPNE).
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2 273 856 байт, versionCode 7, versionName 1.6, CN=SXPNE).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.5 (versionCode 6)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6 (versionCode 7)** и debug во время разработки:
+
+- **1.6 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений (5 классов: `CatalogFilteringTest`, `MoneyTest`, `GamePlatformTest`, `NormalizeTitleTest`, `CatalogModelsTest`).
+- **1.6 · UI**: «Новинки» PlayStation — заголовок «Новинки» и подзаголовок «PlayStation» целиком, справа круглая кнопка «Обновить», строка «Поиск в «Новинках»: название, AppID …», чипы «Жанр / Платформа / Скидка / Цена» и сортировка, «Показано 50 из 9966 игр», карточки с бейджами «Скоро в продаже» и ценами в $; `AndroidRuntime:E` в logcat — без ошибок.
+- **1.6 · Release**: подписанный APK 2 273 856 байт (2,17 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6, versionCode 7, CN=SXPNE) установлен поверх 1.5 (та же подпись) на TECNO KG5n; транзакций/отладочных путей и исходников в APK нет.
+- **1.6 · Перенос**: изменения перенесены в основной проект `C:\KOFE` из отдельной копии `C:\KOFE-1.6` (файлы совпали по SHA-256), основной проект собран и проверен.
+
+Проверка версии 1.5:
 
 - **1.5 · «Поиск» по всем регионам (Steam, TECNO KG5n)**: запрос «Cyberpunk 2077» — в выдаче `Cyberpunk 2077` и `Cyberpunk 2077: Phantom Liberty` с бейджем «Недоступно в РФ», скидкой −70%, ценой `17,99 $` (старая `59,99 $`) и строкой `≈ 1 501 ₽` по курсу ЦБ РФ; активная площадка — Steam.
 - **1.5 · Карточка игры недоступной в РФ игры**: `Cyberpunk 2077` — бейдж «Недоступно в РФ» рядом с −70%, цена `$17.99`, зачёркнутая `$59.99`, `≈ 1 501 ₽ · по курсу ЦБ РФ`, описание «Недоступно в Steam РФ (ограничение издателя)…»; в «Где купить» — Steam `$17.99` с подписью «Недоступно в Steam РФ (ограничение издателя)» полностью, а также альтернативы FunPay, Playerok и GGSell.
