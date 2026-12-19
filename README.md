@@ -2,11 +2,17 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.6.1** (`versionCode 8`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.6.2** (`versionCode 9`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.6.2
+
+- **Логотипы площадок вместо букв в переключателе**: в бейдже выбора площадки (слева вверху) и в листе «Площадка» буквы `S / X / E / P / N` заменены на векторные логотипы Steam, Xbox, Epic Games, PlayStation и Nintendo Switch (`res/drawable/ic_platform_*.xml`, сетка 24×24, пути Simple Icons).
+- **Логотипы всегда в цвете своей площадки — независимо от выбранной**: неактивные иконки окрашены в цвет своей площадки (Steam — синий `#2F7CF6`, Xbox — зелёный `#2BBF55`, Epic — белый `#FFFFFF`, PlayStation — электрик-голубой `#00A8FF`, Nintendo — красный `#E60012`), активная — на градиентной плашке своей площадки с контрастным `onAccent`. В листе «Площадка» логотип лежит на градиентном бейдже площадки. Градиент активной площадки и цвета страниц не менялись.
+- **Версия**: **1.6.2** (`versionCode 9`), релиз **v1.6.2**. Остальное как в 1.6.1 (параллельные «Бюджет» и «Раздачи», R8, CN=SXPNE, Room v5, 31 юнит-тест).
 
 ## Что нового в 1.6.1
 
@@ -267,7 +273,7 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.1, `versionCode 8`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.2, `versionCode 9`.
 - Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
@@ -283,12 +289,15 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.1`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2273852 байт, versionCode 8, versionName 1.6.1, CN=SXPNE, SHA-256 `B7464CAE34890EDE024E730FDBD3632BCE78568B60EA5146D26AFE641CA5F104`).
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.2`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296220 байт, versionCode 9, versionName 1.6.2, CN=SXPNE, SHA-256 `4C7BC4BC5CF9717C86F775278F06021F9A3BD01D194682C1FA402DD55E129C25`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.1 (versionCode 8)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.2 (versionCode 9)** и debug во время разработки:
 
+- **1.6.2 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений.
+- **1.6.2 · Логотипы площадок (TECNO KG5n)**: на «Поиске» при активной PlayStation бейдж слева вверху показывает логотипы всех пяти площадок в их цветах (Steam — синий, Xbox — зелёный, Epic — белый, PlayStation — голубой на активной градиентной плашке, Nintendo — красный); лист «Площадка» — те же логотипы на градиентных бейджах (Steam, Xbox, Epic, PlayStation с галочкой, Nintendo), заголовок «SXPNE · PlayStation» на месте; `AndroidRuntime:E` в logcat — без ошибок.
+- **1.6.2 · Release**: подписанный APK 2296220 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.2, versionCode 9, minSdk 24, CN=SXPNE) установлен поверх 1.6.1 на TECNO KG5n; `AndroidRuntime:E` — без ошибок.
 - **1.6.1 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений (5 классов: `CatalogFilteringTest`, `MoneyTest`, `GamePlatformTest`, `NormalizeTitleTest`, `CatalogModelsTest`).
 - **1.6.1 · «Бюджет» (TECNO KG5n)**: холодный запуск, чип «Все» — на 3-й секунде уже 89 игр (PlayStation + Epic) и курс `83,45 ₽` (ЦБ РФ); к 12-й секунде спиннер снят, показано «Не всё загрузилось — Xbox: таймаут», список доступен; Xbox догружается фоном и при ответе дописывается в «Все». После загрузки чипа Xbox («Найдено 18 игр»: Homefront: The Revolution −90% `$1.99`, Tomb Raider: Definitive Edition −90% `$1.99`) возврат на «Все» показывает из кэша «Найдено 107 игр», без предупреждения, Xbox-карточки вверху. «Обновить» показывает старый кэш сразу; `AndroidRuntime:E` в logcat — без ошибок.
 - **1.6.1 · «Раздачи» (TECNO KG5n)**: холодный запуск, вкладка «Раздачи» — через 1,2 с уже 6 раздач (Epic Games `1000xRESIST`, Steam: The Holiday Express, Train Sim World 7, Train Simulator Classic и др.) и фиолетовая палитра; к 14-й секунде спиннер снят, показано «Не всё загрузилось — GOG: таймаут», список доступен; `AndroidRuntime:E` в logcat — без ошибок.
