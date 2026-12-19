@@ -2,11 +2,18 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.6.2** (`versionCode 9`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.6.3** (`versionCode 10`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.6.3
+
+- **Новый экран загрузки SXPNE**: спутники на орбите — векторные логотипы площадок на фирменных бейджах вместо букв `S/X/P/N/E`: Steam, Xbox, PlayStation, Nintendo и Epic Games (тёмный бейдж с белым логотипом); у каждого свечение, обводка и хвост из светящихся точек. Орбита — градиентный эллипс, внешняя пунктирная дуга и отдельная передняя дуга поверх планеты.
+- **Планета перерисована**: многослойная атмосфера и неоновое свечение, океан с 5-ступенчатым градиентом, четыре дрейфующих континента с обводкой, облачные полосы и завитки, сетка параллелей и меридианов, тень-терминатор, блик, внутренняя кромка атмосферы и яркая неоновая кромка. Космос — 130 мерцающих звёзд (часть с ореолом и тёплым оттенком), три туманности, виньетка и мягкая пульсация свечения.
+- **Epic Games — как оригинал**: `ic_platform_epic.xml` перегенерирован — белые `EPIC` (Impact) сверху и `GAMES` (Arial Black) снизу; в переключателе и листе «Площадка» Epic показывается на фирменном тёмном бейдже `#3A3A3A→#1F1F1F` с белым логотипом (раньше — щит Simple Icons).
+- **Версия**: **1.6.3** (`versionCode 10`), релиз **v1.6.3**. Остальное как в 1.6.2 (логотипы площадок в цвете своей площадки, параллельные «Бюджет» и «Раздачи», R8, CN=SXPNE, Room v5, 31 юнит-тест).
 
 ## Что нового в 1.6.2
 
@@ -99,7 +106,7 @@ Android-приложение для поиска игр, отслеживани�
 - **Уведомления**: снижение цены и достижение целевой цены; фоновая проверка WorkManager ~каждые 6 часов; ручной запуск в избранном; выключаются в «О приложении».
 - **Виджет** на домашний экран: до 5 игр избранного активной площадки с ценами и скидками.
 - **Пометка «Недоступно в РФ»**: карточка игры остаётся в списках и поиске, показывается цена в валюте региона (US, `$`) и пересчёт `≈ … ₽` по курсу ЦБ РФ; у Steam в «Где купить» — «Недоступно в Steam РФ (ограничение издателя)» и цены маркетплейсов FunPay / Playerok / GGSell; у Xbox/Epic/PlayStation/Nintendo — без сторонних маркетплейсов.
-- **Экран загрузки SXPNE**: планета с орбитой и пятью спутниками-буквами площадок, логотип SXPNE, подпись и копирайт.
+- **Экран загрузки SXPNE**: неоновая планета (атмосфера, континенты, облака, сетка, терминатор) с орбитой, передней дугой и пятью спутниками-логотипами площадок (Steam, Xbox, PlayStation, Nintendo, Epic Games), мерцающие звёзды и туманности, логотип SXPNE, подпись и копирайт.
 
 ## Архитектура площадок
 
@@ -273,7 +280,7 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.2, `versionCode 9`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.3, `versionCode 10`.
 - Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
@@ -289,12 +296,15 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.2`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296220 байт, versionCode 9, versionName 1.6.2, CN=SXPNE, SHA-256 `4C7BC4BC5CF9717C86F775278F06021F9A3BD01D194682C1FA402DD55E129C25`).
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.3`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296984 байт, versionCode 10, versionName 1.6.3, CN=SXPNE, SHA-256 `E894502600948CCF5420FE81977BE274071C40478ED1B0B28E05C3BCF660B61F`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.2 (versionCode 9)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.3 (versionCode 10)** и debug во время разработки:
 
+- **1.6.3 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений.
+- **1.6.3 · Экран загрузки и Epic Games (TECNO KG5n)**: на экране загрузки SXPNE — планета с атмосферой, континентами, облаками и неоновой кромкой, наклонная орбита с передней дугой и спутниками-логотипами площадок (Steam, Xbox, PlayStation, Nintendo, Epic в тёмном бейдже), мерцающие звёзды, логотип SXPNE и копирайт; в переключателе и листе «Площадка» значок Epic Games — белые `EPIC` + `GAMES` на тёмном бейдже, как оригинал; `AndroidRuntime:E` в logcat — без ошибок.
+- **1.6.3 · Release**: подписанный APK 2296984 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.3, versionCode 10, minSdk 24, CN=SXPNE) установлен поверх 1.6.2 на TECNO KG5n; `AndroidRuntime:E` — без ошибок.
 - **1.6.2 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений.
 - **1.6.2 · Логотипы площадок (TECNO KG5n)**: на «Поиске» при активной PlayStation бейдж слева вверху показывает логотипы всех пяти площадок в их цветах (Steam — синий, Xbox — зелёный, Epic — белый, PlayStation — голубой на активной градиентной плашке, Nintendo — красный); лист «Площадка» — те же логотипы на градиентных бейджах (Steam, Xbox, Epic, PlayStation с галочкой, Nintendo), заголовок «SXPNE · PlayStation» на месте; `AndroidRuntime:E` в logcat — без ошибок.
 - **1.6.2 · Release**: подписанный APK 2296220 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.2, versionCode 9, minSdk 24, CN=SXPNE) установлен поверх 1.6.1 на TECNO KG5n; `AndroidRuntime:E` — без ошибок.
