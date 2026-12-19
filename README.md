@@ -2,11 +2,20 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.6.3** (`versionCode 10`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.6.4** (`versionCode 11`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.6.4
+
+- **«Новинки» и «Скидки» на всех 5 площадках грузятся быстрее**:
+  - **Параллельные дозапросы**: у Xbox RU-доступность и цена региона US для карточек без RU-цены запрашиваются одновременно (`enrichOneRegional`: `coroutineScope` + `async`), лимит поднят с 5 до 8 (`Semaphore(8)`); у PlayStation недостающие обложки догружаются параллельно (`Semaphore(4)`, до 6 задач вместо последовательного цикла); у Epic лимит дозапроса цен поднят с 4 до 6 (`Semaphore(6)`).
+  - **Сеть**: общий `OkHttpClient` получил `Dispatcher(maxRequests = 64, maxRequestsPerHost = 12)` и `callTimeout(60 с)` — запросы площадок больше не выстраиваются в очередь за медленным хостом.
+  - **Мгновенное повторное открытие**: `CatalogViewModel` запоминает последнюю удачную страницу для каждого набора фильтров (`CachedPage`, до 12 снимков) и при возврате на тот же фильтр показывает её сразу, без скелетона, обновляя в фоне.
+  - **Спиннер снимается через 15 с, а загрузка продолжается**: первая страница грузится в отдельной `workerScope` вне дерева корутин экрана; при таймауте 15 с спиннер сменяется понятным состоянием («Магазин долго не отвечает…» или кэш), а пришедший позже ответ применяется, если пользователь не начал новую загрузку (`loadGeneration`). «Обновить» и смена фильтров отменяют прошлый запрос и не смешивают результаты.
+- **Версия**: **1.6.4** (`versionCode 11`), релиз **v1.6.4**. Остальное как в 1.6.3 (экран загрузки с планетой и спутниками-логотипами, Epic-логотип как оригинал, R8, CN=SXPNE, Room v5, 31 юнит-тест).
 
 ## Что нового в 1.6.3
 
@@ -280,7 +289,7 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.3, `versionCode 10`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.4, `versionCode 11`.
 - Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
@@ -296,12 +305,15 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.3`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296984 байт, versionCode 10, versionName 1.6.3, CN=SXPNE, SHA-256 `E894502600948CCF5420FE81977BE274071C40478ED1B0B28E05C3BCF660B61F`).
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.4`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296980 байт, versionCode 11, versionName 1.6.4, CN=SXPNE, SHA-256 `4BFF4BCE306FC49A0D541C507F8C334D2FA6800AAA14C574C40D15EB3B3F6A6E`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.3 (versionCode 10)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.4 (versionCode 11)** и debug во время разработки:
 
+- **1.6.4 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений, 0 ошибок (`build48.log`).
+- **1.6.4 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL`; подписанный APK 2296980 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.4, versionCode 11, minSdk 24, CN=SXPNE) установлен поверх 1.6.3 на TECNO KG5n (`versionCode=11 versionName=1.6.4`); приложение запускается, вкладки «Скидки» и лист «Площадка» открываются, `AndroidRuntime:E` в logcat — без ошибок.
+- **1.6.4 · Проверка на телефоне ограничена сетью**: в момент проверки телефонный VPN не отвечал (Epic показал «Не удалось найти сервер Epic Games Store», Steam и Xbox — скелетон и таймаут), поэтому живую скорость загрузки лент на устройстве замерить не удалось; оптимизация подтверждена сборкой, тестами и чтением кода.
 - **1.6.3 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений.
 - **1.6.3 · Экран загрузки и Epic Games (TECNO KG5n)**: на экране загрузки SXPNE — планета с атмосферой, континентами, облаками и неоновой кромкой, наклонная орбита с передней дугой и спутниками-логотипами площадок (Steam, Xbox, PlayStation, Nintendo, Epic в тёмном бейдже), мерцающие звёзды, логотип SXPNE и копирайт; в переключателе и листе «Площадка» значок Epic Games — белые `EPIC` + `GAMES` на тёмном бейдже, как оригинал; `AndroidRuntime:E` в logcat — без ошибок.
 - **1.6.3 · Release**: подписанный APK 2296984 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.3, versionCode 10, minSdk 24, CN=SXPNE) установлен поверх 1.6.2 на TECNO KG5n; `AndroidRuntime:E` — без ошибок.
