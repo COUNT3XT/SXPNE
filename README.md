@@ -2,11 +2,18 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.6.5** (`versionCode 12`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.7.0** (`versionCode 13`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.7.0
+
+- **20 иконок приложения на выбор**: базовая и 19 цветовых вариантов из папки `icons` (контрастные исходники 1280×1280). Все варианты — полноценные **adaptive-иконки** (`mipmap-anydpi-v26/ic_launcher_vNN.xml`): `background` — тёмный `#0A0A0A` (`@color/ic_launcher_background`), `foreground` — PNG 432×432 (`drawable-nodpi/ic_appicon_fg_vNN.png`), в котором полная плитка без белых полей (1056×1056) вписана в центр 288×288 (видимые 72 dp из 108 dp), поэтому лаунчер показывает её целиком, не увеличивая и не обрезая; `monochrome` — `drawable-nodpi/ic_appicon_mono.png` для тематических иконок Android 13+. Для Android 7–7.1 — legacy PNG 48–192 px со скруглённой плиткой; превью в меню выбора 192×192 — та же фотография в скруглённой плитке, совпадает с системной иконкой 1:1.
+- **Переключение системной иконки через `activity-alias`**: в манифесте 20 алиасов `AppIcon00`…`AppIcon19`; `AppIconManager.apply()` включает выбранный и выключает остальные через `PackageManager.setComponentEnabledSetting` с `DONT_KILL_APP`, при запуске `reconcile()` сверяет состояние с сохранённым выбором (`AppSettings.appIconVariant`). `MainActivity` — `exported=true` без launcher-фильтра (fallback-точка входа). Если система/лаунчер не дали переключить компонент, выбор не сохраняется, остаётся текущая иконка и показывается подсказка.
+- **Шестерёнка в «Поиске» открывает компактное меню выбора иконки**: шестерёнка в правом верхнем углу открывает диалог `IconPickerDialog` — тёмная карточка до 560 dp по центру, сетка **4 в ряд** (5 рядов), превью 52 dp в скруглённом квадрате, подпись под иконкой, активная подсвечена и с галочкой, прокрутка. Под заголовком — подсказка «Иконка обновится на главном экране в течение нескольких секунд»; после выбора также показывается Toast. Старое содержимое «О приложении» (описание площадки, переключатель уведомлений, примечание об источниках) удалено — под будущие планы.
+- **Версия**: **1.7.0** (`versionCode 13`), релиз **v1.7.0**. Остальное как в 1.6.5 (восстановление вкладки и фильтров, «Обновлено в HH:mm», «Повторить», pull-to-refresh, сводка избранного, «Наверх», R8, CN=SXPNE, Room v5, 35 юнит-тестов).
 
 ## Что нового в 1.6.5
 
@@ -299,7 +306,7 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.5, `versionCode 12`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.7.0, `versionCode 13`.
 - Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
@@ -314,13 +321,16 @@ cd C:\KOFE
 
 ## Репозиторий и релиз
 
-- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.5`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2313364 байт, versionCode 12, versionName 1.6.5, CN=SXPNE, SHA-256 `3C5531B963269D84E3AB0BBC6A4A369E86D56EC1C17E3E172BE83506D7C516CA`).
+- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (30 PNG: 28 с водяными знаками + 2 новых 1.7.0 без водяных знаков). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.7.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6312456 байт, versionCode 13, versionName 1.7.0, CN=SXPNE, SHA-256 `9435EEA55674251B8AA6725771430E5128FA3EF6C52C55826EC39BE6DF9B6D8D`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.5 (versionCode 12)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.7.0 (versionCode 13)** и debug во время разработки:
 
+- **1.7.0 · Тесты**: `:app:testDebugUnitTest` — 35 тестов, 0 падений, 0 ошибок (`build60.log`; первый прогон `build50.log` не собрался из-за неисчерпывающего `when` по экранам — исправлено).
+- **1.7.0 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL` (`build60.log`); подписанный APK 6312456 байт (6.02 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.7.0, versionCode 13, minSdk 24, CN=SXPNE) установлен поверх 1.6.5 на TECNO KG5n.
+- **1.7.0 · Adaptive-иконки и меню выбора (TECNO KG5n, build60)**: шестерёнка в правом верхнем углу «Поиска» открывает диалог `IconPickerDialog` — тёмная карточка по центру, сетка 4 в ряд (5 рядов), превью 52 dp, подписи читаются, активная иконка подсвечена и с галочкой, подсказка «Иконка обновится на главном экране в течение нескольких секунд». Все 20 вариантов — adaptive-icon: `background` `#0A0A0A`, `foreground` PNG 432×432 с полной плиткой, вписанной в центральные 72 dp из 108 dp (288×288 px), `monochrome` (`ic_appicon_mono.png`) для Android 13+. На главном экране TECNO KG5n SXPNE отображается с иконкой «Мятная» (`.AppIcon12») ровно в том же масштабе и размере, что и превью в меню (не увеличена и не обрезана); ошибок `com.kofe` в crash-буфере нет. Скриншоты: `screenshots/icon-picker-1.7.0.png`, `screenshots/home-icon-1.7.0.png`.
 - **1.6.5 · Тесты**: `:app:testDebugUnitTest` — 35 тестов, 0 падений, 0 ошибок (`build49.log`): добавлены `CatalogPersistenceTest` (3 — восстановление всех фильтров, откат неизвестных значений, обрезка запроса) и тест `Money.savingsFromDiscount`.
 - **1.6.5 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL`; подписанный APK 2313364 байт (2.21 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.5, versionCode 12, minSdk 24, CN=SXPNE) установлен поверх 1.6.4 на TECNO KG5n; запускается, ошибок `com.kofe` в crash-буфере нет.
 - **1.6.5 · Восстановление вкладки и фильтров (TECNO KG5n)**: после `force-stop` и нового запуска приложение открыло «Скидки» → «Топ со скидкой» с сохранёнными жанром «RPG» и поиском `elden`; в шапке — «Найдено 2 из 501 игр» и «Обновлено в 11:02». Ранее при загрузке из кэша Steam показано «Обновлено в 21:27 · из кэша»; при `HTTP 429 Too Many Requests` — экран «Что-то пошло не так» с кнопкой «Повторить». Карточки Steam (ELDEN RING −35%, «экономия 1 259 ₽»; ELDEN RING NIGHTREIGN −30%, «экономия 855 ₽») отрисованы без наездов.
@@ -373,10 +383,12 @@ cd C:\KOFE
   - **Избранное** (Room v5) и навигация: вкладка открывается, переключатель площадок S/X/E/P/N на основной вкладке «Избранное» на месте; `AndroidRuntime:E` в logcat — без ошибок.
 - **Release 1.4**: подписанный APK (2,15 МБ, `minifyEnabled` + `shrinkResources`, versionCode 5), установлен поверх предыдущей сборки 1.4 (та же подпись) на TECNO KG5n.
 
-Фактические скриншоты (папка `screenshots/`; новые в 1.5 — первые 7 строк, остальные — 1.4/1.3; на все нанесены водяные знаки «SXPNE · BLACKBOX DEV · @mister/dev»):
+Фактические скриншоты (папка `screenshots/`; первые 2 строки — новые 1.7.0 без водяных знаков, далее 1.5/1.4/1.3 с водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev»):
 
 | Файл | Что на нём |
 |---|---|
+| `icon-picker-1.7.0.png` | 1.7.0 · Компактное меню «Иконка приложения»: сетка 4×5 из 20 adaptive-иконок, подписи, галочка на активной, подсказка об обновлении в течение нескольких секунд |
+| `home-icon-1.7.0.png` | 1.7.0 · Главный экран TECNO KG5n: SXPNE с иконкой «Мятная» (`.AppIcon12`) — полная фотография (ключ с лупой, свечение) в одном размере с соседними стандартными иконками, масштаб совпадает с превью в меню |
 | `search-all-regions.png` | 1.5 · «Поиск» Steam по RU+US: Cyberpunk 2077 и Phantom Liberty — «Недоступно в РФ», `17,99 $`, `≈ 1 501 ₽`, старая цена |
 | `details-region-cyberpunk.png` | 1.5 · Карточка Cyberpunk 2077: бейдж «Недоступно в РФ», −70%, `$17.99` / `$59.99`, `≈ 1 501 ₽ · по курсу ЦБ РФ` |
 | `details-region-buy.png` | 1.5 · «Где купить»: Steam `$17.99` — «Недоступно в Steam РФ (ограничение издателя)», FunPay, Playerok, GGSell |
@@ -421,7 +433,7 @@ cd C:\KOFE
 - Постраничный поиск Steam отдаёт HTML внутри JSON (`results_html`) — при изменении разметки экран покажет ошибку с кнопкой «Повторить».
 - Фоновая проверка WorkManager не гарантирует точное время (Doze/энергосбережение).
 - FunPay/Playerok/GGSell — неофициальные источники (парсинг), только для Steam-игр «Недоступно в РФ»; автопокупка и оплата не реализованы.
-- Иконка: исходник `C:\KOFE\icon.png`, из него собраны `drawable-nodpi/ic_launcher_foreground_img.png` и `mipmap-*/ic_launcher.png`.
+- Иконка: 20 вариантов из `C:\KOFE\icons` (базовая + 19 цветовых). `drawable-nodpi/ic_appicon_fg_vNN.png` — foreground 432×432: полная плитка вписана в центральные 288×288 (72 dp из 108 dp), `drawable-nodpi/ic_appicon_vNN.png` — превью 192×192 для меню выбора (та же фотография в скруглённой плитке), `drawable-nodpi/ic_appicon_mono.png` — monochrome-слой, `mipmap-anydpi-v26/ic_launcher_vNN.xml` — adaptive-icon (`@color/ic_launcher_background` #0A0A0A), `mipmap-*/ic_launcher_vNN.png` — legacy 48–192 px. Переключение — `activity-alias` `AppIcon00…AppIcon19`, `AppIconManager` (`setComponentEnabledSetting` с `DONT_KILL_APP`); выбор в `SharedPreferences` (`settings.app_icon_variant`).
 
 ---
 
