@@ -2,11 +2,16 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.8.0** (`versionCode 14`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.8.1** (`versionCode 15`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.8.1
+
+- **Экран «Штаб» переименован в «Настройки»**: заголовок экрана, подзаголовок «Иконки и обновления · SXPNE 1.8.1» и подпись кнопки-шестерёнки в «Поиске» (TalkBack — «Настройки»). Маршрут `staff`, файл `StaffScreen.kt` и логика экрана (3 аккордеона, состояние раскрытия, проверка обновлений, «Поделиться приложением») не менялись.
+- **Версия**: **1.8.1** (`versionCode 15`), релиз **v1.8.1**. Остальное как в 1.8.0 (автообновление по `version.txt`, график истории цен, шаринг и экспорт избранного CSV/JSON, локальная оценка, R8/CN=SXPNE, Room v6, 45 юнит-тестов).
 
 ## Что нового в 1.8.0
 
@@ -144,7 +149,7 @@ Android-приложение для поиска игр, отслеживани�
 - **Избранное** (Room v6): сортировка, ручная проверка цен, импорт вишлиста Steam, изменение цены с момента добавления, целевая цена, цена маркетплейса для игр Steam «Недоступно в РФ», **экспорт в CSV и JSON** (через системный chooser), бейдж «Моя оценка: N/5» на карточках.
 - **Уведомления**: снижение цены и достижение целевой цены; фоновая проверка WorkManager ~каждые 6 часов; ручной запуск в избранном; выключаются в «О приложении».
 - **Виджет** на домашний экран: **«Избранное»** — до 5 игр избранного активной площадки с ценами и скидками (WorkManager ~раз в 6 часов, ручное обновление из избранного).
-- **«Штаб» и автообновление**: шестерёнка «Поиска» открывает полноэкранный «Штаб» с тремя аккордеонами (иконки, последний апдейт, информация про меня); проверка обновлений по `version.txt` (JSON) при запуске раз в сутки и вручную, диалог «Доступно обновление», загрузка APK через `DownloadManager` и установка через `FileProvider` (`REQUEST_INSTALL_PACKAGES`); «Поделиться приложением».
+- **«Настройки» и автообновление**: шестерёнка «Поиска» открывает полноэкранные «Настройки» (в 1.8.0 — «Штаб») с тремя аккордеонами (иконки, последний апдейт, информация про меня); проверка обновлений по `version.txt` (JSON) при запуске раз в сутки и вручную, диалог «Доступно обновление», загрузка APK через `DownloadManager` и установка через `FileProvider` (`REQUEST_INSTALL_PACKAGES`); «Поделиться приложением».
 - **Пометка «Недоступно в РФ»**: карточка игры остаётся в списках и поиске, показывается цена в валюте региона (US, `$`) и пересчёт `≈ … ₽` по курсу ЦБ РФ; у Steam в «Где купить» — «Недоступно в Steam РФ (ограничение издателя)» и цены маркетплейсов FunPay / Playerok / GGSell; у Xbox/Epic/PlayStation/Nintendo — без сторонних маркетплейсов.
 - **Экран загрузки SXPNE**: неоновая планета (атмосфера, континенты, облака, сетка, терминатор) с орбитой, передней дугой и пятью спутниками-логотипами площадок (Steam, Xbox, PlayStation, Nintendo, Epic Games), мерцающие звёзды и туманности, логотип SXPNE, подпись и копирайт.
 
@@ -287,7 +292,7 @@ app/src/main/java/com/kofe/steampricetracker/
 ├── work/             # PriceCheckWorker
 ├── ui/
 │   ├── components/   # FilterSheetDialog, GameCard, Glass, PlatformSwitcher, Skeleton, UpdateAvailableDialog, ExtraChip/PlatformToggleChip/ExtraRefreshPill
-│   ├── screens/      # Splash (SXPNE: планета + орбита), Search, Catalog, Favorites, Details, Staff («Штаб»: 3 аккордеона),
+│   ├── screens/      # Splash (SXPNE: планета + орбита), Search, Catalog, Favorites, Details, Staff («Настройки»: 3 аккордеона),
 │   │                 # DealsScreen (+DealsViewModel), BudgetScreen (+BudgetViewModel), CompareScreen (+CompareViewModel)
 │   ├── navigation/   # NavHost и плавающая нижняя панель (7 вкладок в скролле; «Раздачи», «Steam vs Epic», «Бюджет» — глобальные без PlatformSwitcher)
 │   ├── ShareUtils.kt # shareGame / shareApp / shareFavoritesFile / gameStoreUrl
@@ -340,13 +345,16 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore`, `version.txt` и `screenshots/`. Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- **`version.txt`** (1.8.0) — JSON в корне репозитория: `versionCode` (14), `versionName` («1.8.0»), `apkUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v1.8.0/SXPNE.apk`), `changelog` (список изменений строками), `date` (`2026-12-20`). По нему приложение проверяет обновления; при публикации новой версии достаточно обновить `versionCode`/`versionName`/`apkUrl`/`changelog`/`date`.
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.8.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6329792 байт, versionCode 14, versionName 1.8.0, CN=SXPNE, SHA-256 `086862779F39CEA79374FAF870AE0DAA945A7C76AB0CE0749D6F29911956FC67`).
+- **`version.txt`** (1.8.1) — JSON в корне репозитория: `versionCode` (15), `versionName` («1.8.1»), `apkUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v1.8.1/SXPNE.apk`), `changelog` (список изменений строками), `date` (`2026-12-20`). По нему приложение проверяет обновления; при публикации новой версии достаточно обновить `versionCode`/`versionName`/`apkUrl`/`changelog`/`date`.
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.8.1`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6329788 байт, versionCode 15, versionName 1.8.1, CN=SXPNE, SHA-256 `B3C101AA828CAA6106163FC933C200891FCEA72CD46C8BCF29E143B544BF7926`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.8.0 (versionCode 14)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.8.1 (versionCode 15)** и debug во время разработки:
 
+- **1.8.1 · Тесты**: `:app:testDebugUnitTest :app:assembleRelease` — **45 тестов** в 9 классах, 0 падений, 0 ошибок (`build67.log`).
+- **1.8.1 · Release**: подписанный APK **6329788 байт** (6,04 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.8.1, versionCode 15, minSdk 24, targetSdk 35, CN=SXPNE, SHA-256 `B3C101AA828CAA6106163FC933C200891FCEA72CD46C8BCF29E143B544BF7926`).
+- **1.8.1 · Переименование**: «Штаб» → «Настройки» — заголовок экрана, подзаголовок «Иконки и обновления · SXPNE 1.8.1», contentDescription шестерёнки «Поиска» — «Настройки»; в исходниках упоминаний «Штаб» не осталось.
 - **1.8.0 · Тесты**: `:app:testDebugUnitTest :app:assembleRelease` — **45 тестов** в 9 классах, 0 падений, 0 ошибок (`build66.log`; до удаления виджета «Сегодняшние скидки» было 48 тестов в 10 классах — `build65.log`); добавлены `UpdateInfoTest` (4 — парсинг `version.txt`, сравнение `versionCode`, битый JSON), `FavoritesExportTest` (3 — CSV с BOM и `;`, экранирование, JSON), `PriceHistoryStatsTest` (3 — было/стало/минимум/средняя, фильтр валюты).
 - **1.8.0 · Release**: подписанный APK **6329792 байт** (6,04 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.8.0, versionCode 14, minSdk 24, targetSdk 35, CN=SXPNE, SHA-256 `086862779F39CEA79374FAF870AE0DAA945A7C76AB0CE0749D6F29911956FC67`) установлен поверх предыдущей сборки 1.8.0 на TECNO KG5n (`install -r` — Success); запускается, `AndroidRuntime:E` в logcat — без ошибок. `aapt2 dump badging` подтверждает versionCode 14 / 1.8.0, разрешение `REQUEST_INSTALL_PACKAGES` и единственный виджет (`PriceWidgetProvider`); виджет «Сегодняшние скидки» удалён.
 - **1.8.0 · «Штаб» (TECNO KG5n)**: шестерёнка «Поиска» открывает полноэкранный «Штаб» — три аккордеона («Наши иконки», «Информация про последний апдейт», «Информация про меня»), состояние раскрытия сохраняется; в секции обновлений — «Текущая версия 1.8.0 (14)», кнопки «Проверить обновления» / «Открыть GitHub Releases»; «Открыть GitHub Releases» открывает страницу релизов, «Поделиться приложением» — системный chooser со ссылкой; нижняя кнопка больше не перекрывается системной полосой навигации. Смена иконки из сетки работает: выбор «Ледяная» → `cmd package resolve-activity` возвращает `.AppIcon19`, возврат «Оранжевая» → `.AppIcon09`.
@@ -469,7 +477,7 @@ cd C:\KOFE
 - Nintendo: регион US, цены в долларах; Algolia-индекс — публичный поисковый индекс nintendo.com (search-only ключ); жанры фильтруются только по кодам `gameGenres.code`, часть старых игр может не иметь жанра/обложки; «Nintendo Switch Online» — это признак наличия функций NSO (`nsoFeatures`), а не подписка-каталог; сортировка по цене/скидке — по загруженной странице; `api.ec.nintendo.com` и `assets.nintendo.com` могут быть недоступны из отдельных сетей.
 - Постраничный поиск Steam отдаёт HTML внутри JSON (`results_html`) — при изменении разметки экран покажет ошибку с кнопкой «Повторить».
 - Фоновая проверка WorkManager не гарантирует точное время (Doze/энергосбережение).
-- **Автообновление (1.8.0)**: проверка идёт по `version.txt` в публичном репозитории (три зеркала: raw.githubusercontent.com, jsDelivr, githack); пока файл не опубликован или сеть/VPN недоступна, «Штаб» показывает сообщение об ошибке. Автопроверка при запуске — не чаще раза в сутки, ручная — всегда. Скачивание — только по HTTPS через `DownloadManager`, установка — системным установщиком через `FileProvider`; на Android 8+ нужно разрешение «Установка неизвестных приложений» для SXPNE, после его выдачи установка продолжается при возврате в приложение (`onAppForeground`).
+- **Автообновление (1.8.0)**: проверка идёт по `version.txt` в публичном репозитории (три зеркала: raw.githubusercontent.com, jsDelivr, githack); пока файл не опубликован или сеть/VPN недоступна, «Настройки» показывают сообщение об ошибке. Автопроверка при запуске — не чаще раза в сутки, ручная — всегда. Скачивание — только по HTTPS через `DownloadManager`, установка — системным установщиком через `FileProvider`; на Android 8+ нужно разрешение «Установка неизвестных приложений» для SXPNE, после его выдачи установка продолжается при возврате в приложение (`onAppForeground`).
 
 - **График истории цен (1.8.0)**: строится по накопленным точкам `price_history` в валюте игры (у Steam-игр «Недоступно в РФ» региональные `$` в график не попадают); у недавно добавленных игр точек мало, поэтому статистика «Средняя»/«Минимум» информативна по мере накопления истории.
 - **Рейтинг игр (1.8.0)**: локальный (таблица `game_ratings`, Room v6), не синхронизируется между устройствами и никуда не отправляется; заметка — до 500 символов.
