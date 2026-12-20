@@ -2,11 +2,21 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.6.4** (`versionCode 11`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.6.5** (`versionCode 12`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.6.5
+
+- **Запоминаются вкладка и фильтры между запусками**: приложение открывается на последней основной вкладке (Поиск / Новинки / Скидки / S vs E / Раздачи / Бюджет / Избранное), а для каждой площадки и режима («Новинки» и «Скидки») отдельно сохраняются вкладка «Топ», сортировка, жанр, платформа, язык, цена, скидка, «Бесплатные», Game Pass/PS Plus и строка поиска (`AppSettings`, `CatalogPersistence.kt`). Восстановление проверено после полного перезапуска приложения.
+- **Время обновления и кэш**: под счётчиком каталога появилась строка «Обновлено в HH:mm», а при показе сохранённых данных — пометка «из кэша» (`updatedAt` в `CatalogUiState`).
+- **Повтор и обновление на пустых экранах**: в ошибке и таймауте показывается кнопка «Повторить»; пустые состояния («Пока пусто», «Под фильтры ничего не подошло») получили кнопки «Обновить» / «Сбросить фильтры» и прокручиваемый контейнер `ScrollableEmpty`, поэтому pull-to-refresh работает и без списка.
+- **Вёрстка карточек**: длинные бейджи Game Pass / PS Plus / Nintendo Switch Online / «Скоро в продаже» и строки цены получили ограничение по ширине с `ellipsis` (`FlowRow` + `TagBadge`, `PriceRow`), длинные названия по-прежнему в 2 строки; «экономия …» считается через общий `Money.savingsFromDiscount`.
+- **Сводка в «Избранном»**: под заголовком активной площадки — «N игр · экономия X ₽/$» (сумма экономии от скидок в валюте площадки, записи в другой валюте не смешиваются).
+- **Кнопка «Наверх»**: в каталоге при прокрутке ниже пятой карточки появляется круглая кнопка, плавно возвращающая список к началу.
+- **Версия**: **1.6.5** (`versionCode 12`), релиз **v1.6.5**. Остальное как в 1.6.4 (ускоренные «Новинки» и «Скидки» на 5 площадках, R8, CN=SXPNE, Room v5, 35 юнит-тестов).
 
 ## Что нового в 1.6.4
 
@@ -289,7 +299,7 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.4, `versionCode 11`.
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.6.5, `versionCode 12`.
 - Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
@@ -305,12 +315,16 @@ cd C:\KOFE
 ## Репозиторий и релиз
 
 - В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (28 PNG с водяными знаками). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.4`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2296980 байт, versionCode 11, versionName 1.6.4, CN=SXPNE, SHA-256 `4BFF4BCE306FC49A0D541C507F8C334D2FA6800AAA14C574C40D15EB3B3F6A6E`).
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.6.5`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 2313364 байт, versionCode 12, versionName 1.6.5, CN=SXPNE, SHA-256 `3C5531B963269D84E3AB0BBC6A4A369E86D56EC1C17E3E172BE83506D7C516CA`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.4 (versionCode 11)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.6.5 (versionCode 12)** и debug во время разработки:
 
+- **1.6.5 · Тесты**: `:app:testDebugUnitTest` — 35 тестов, 0 падений, 0 ошибок (`build49.log`): добавлены `CatalogPersistenceTest` (3 — восстановление всех фильтров, откат неизвестных значений, обрезка запроса) и тест `Money.savingsFromDiscount`.
+- **1.6.5 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL`; подписанный APK 2313364 байт (2.21 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.5, versionCode 12, minSdk 24, CN=SXPNE) установлен поверх 1.6.4 на TECNO KG5n; запускается, ошибок `com.kofe` в crash-буфере нет.
+- **1.6.5 · Восстановление вкладки и фильтров (TECNO KG5n)**: после `force-stop` и нового запуска приложение открыло «Скидки» → «Топ со скидкой» с сохранёнными жанром «RPG» и поиском `elden`; в шапке — «Найдено 2 из 501 игр» и «Обновлено в 11:02». Ранее при загрузке из кэша Steam показано «Обновлено в 21:27 · из кэша»; при `HTTP 429 Too Many Requests` — экран «Что-то пошло не так» с кнопкой «Повторить». Карточки Steam (ELDEN RING −35%, «экономия 1 259 ₽»; ELDEN RING NIGHTREIGN −30%, «экономия 855 ₽») отрисованы без наездов.
+- **1.6.5 · Ограничение проверки**: сводка «Избранного» на непустом списке и кнопка «Наверх» в этот прогон на устройстве не проверены (избранное пусто, Steam вернул 429); пустое «Избранное» открывается корректно.
 - **1.6.4 · Тесты**: `:app:testDebugUnitTest` — 31 тест, 0 падений, 0 ошибок (`build48.log`).
 - **1.6.4 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL`; подписанный APK 2296980 байт (2.19 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.6.4, versionCode 11, minSdk 24, CN=SXPNE) установлен поверх 1.6.3 на TECNO KG5n (`versionCode=11 versionName=1.6.4`); приложение запускается, вкладки «Скидки» и лист «Площадка» открываются, `AndroidRuntime:E` в logcat — без ошибок.
 - **1.6.4 · Проверка на телефоне ограничена сетью**: в момент проверки телефонный VPN не отвечал (Epic показал «Не удалось найти сервер Epic Games Store», Steam и Xbox — скелетон и таймаут), поэтому живую скорость загрузки лент на устройстве замерить не удалось; оптимизация подтверждена сборкой, тестами и чтением кода.
