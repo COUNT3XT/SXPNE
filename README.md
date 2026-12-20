@@ -2,11 +2,24 @@
 
 Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
 
-Версия: **1.7.0** (`versionCode 13`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версия: **1.8.0** (`versionCode 14`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
 > Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 1.8.0
+
+- **Автообновление с GitHub**: приложение само проверяет новую версию — при запуске (не чаще раза в сутки) и вручную в «Штабе» кнопкой «Проверить обновления». Источник — файл **`version.txt`** в корне публичного репозитория, JSON: `versionCode`, `versionName`, `apkUrl`, `changelog`, `date` (`UpdateInfo`, `UpdateRepository`). Файл запрашивается по трём зеркалам по очереди: `raw.githubusercontent.com`, `cdn.jsdelivr.net`, `raw.githack.com`. Если `versionCode` в файле больше установленного, показывается диалог **«Доступно обновление»** (номер версии, дата, список изменений, «Позже» / «Скачать», `UpdateAvailableDialog`); **«Скачать»** запускает загрузку APK через `DownloadManager` в `Android/data/…/files/Download/SXPNE.apk` (только HTTPS), по завершении открывается системная установка через `FileProvider`. Добавлено разрешение `REQUEST_INSTALL_PACKAGES`; если «Установка неизвестных приложений» ещё не разрешена, показывается подсказка и открываются настройки, а после возврата в приложение установка продолжается (`UpdateDownloadManager.onAppForeground`). Последний полученный `version.txt` кэшируется (`last_update_json`), при ошибке сети/404 «Штаб» показывает понятное сообщение.
+- **Экран «Штаб»** (шестерёнка в правом верхнем углу «Поиска»): полноэкранный экран вместо компактного меню — три раскрывающиеся секции-аккордеона (`StaffAccordion`), состояние раскрытия каждой сохраняется (`staff_section_*`):
+  - **«Наши иконки»** — сетка 20 adaptive-иконок 4 в ряд, активная подсвечена и с галочкой, подсказка «Иконка обновится на главном экране в течение нескольких секунд» (прежний `IconPickerDialog` больше не используется);
+  - **«Информация про последний апдейт»** — «Текущая версия», «Последний релиз», дата и список изменений из `version.txt`, блок «Доступно обновление …» с кнопкой **«Скачать обновление»** (или «У вас последняя версия»), **«Проверить обновления»** и **«Открыть GitHub Releases»**;
+  - **«Информация про меня»** — описание приложения, строка «© 2026 BLACKBOX DEV · SXPNE. Все права защищены.» и кнопка **«Поделиться приложением»** (`shareApp` — системный chooser со ссылкой на GitHub Releases).
+- **График истории цен на экране игры**: блок «История цен» (`HistoryCard`) показывает Canvas-спайклайн `PriceSparkline` по точкам из `price_history`, период наблюдений и четыре показателя `PriceHistoryStats`: **«Было» / «Стало» / «Минимум» / «Средняя»**, а также список до 20 последних точек с датами. В график попадают только точки в валюте игры (`game.currency ?: platform.defaultCurrency`), значения в других валютах (например, региональные `$` у Steam-игр) игнорируются.
+- **Шаринг и экспорт избранного**: кнопка **«Поделиться»** (`ShareUtils.shareGame`) на карточке игры и в карточках поиска/каталога — системный chooser с названием, ценой, скидкой и ссылкой на магазин (`gameStoreUrl`). В меню «Действия» избранного — **«Экспорт в CSV»** и **«Экспорт в JSON»** (`FavoritesExport`, `shareFavoritesFile`): файл `sxpne_favorites_<дата_время>.csv|.json` пишется в кэш и отдаётся через `FileProvider`; CSV — с BOM и разделителем `;` (открывается в Excel), JSON — со всеми полями избранного.
+- **Локальный рейтинг игр**: на экране игры — блок **«Моя оценка»** (звёзды 1–5, заметка до 500 символов, «Сохранить» / «Удалить», `DetailsViewModel`), оценка показывается бейджем **«Моя оценка: N/5»** на карточках каталога, поиска и избранного. Хранится локально в новой таблице `game_ratings` (Room **v6**, миграция `5→6`), никуда не отправляется.
+- **Исправление вёрстки**: заголовок «Избранное» больше не переносится на две строки (сначала строка с переключателем площадок и кнопками «Сортировка» / «Ещё», ниже — заголовок в одну строку и подзаголовок), нижние кнопки «Штаба» не перекрываются системной полосой навигации (`navigationBarsPadding`).
+- **Версия**: **1.8.0** (`versionCode 14`), релиз **v1.8.0**; в корне публичного репозитория лежит `version.txt`. Остальное как в 1.7.0 (20 adaptive-иконок и `activity-alias`, 5 магазинов, 3 глобальные вкладки, единый лист фильтров, R8/CN=SXPNE, 45 юнит-тестов).
 
 ## Что нового в 1.7.0
 
@@ -127,10 +140,11 @@ Android-приложение для поиска игр, отслеживани�
 - **Единый лист фильтров** (`FilterSheetDialog`): тёмная карточка 24 dp, бордер, тень, ширина ~88 %, высота ≤ 560 dp, скролл, пункт сброса вверху, активный пункт подсвечен цветом площадки с галочкой. Используется для жанров, платформы, языка (Steam), скидки, цены, сортировки, выбора площадки и действий в избранном.
 - **Единая карточка игры**: обложка 16:9 (128×72) с заглушкой-буквой площадки и бейджем магазина, название в 2 строки, бейджи скидки / NEW / «Скоро в продаже» / «В PS Plus» / «Nintendo Switch Online» (с переносом), зачёркнутая старая цена, строка «экономия …», сердечко.
 - **Шапка каталогов**: переключатель площадки, заголовок в одну строку, короткий подзаголовок, «Обновить» справа; строка поиска по текущему списку; чипы фильтров в одну линию с горизонтальным скроллом + иконка сортировки; «Сбросить (N)».
-- **Экран игры**: обложка 16:9 (с заглушкой-буквой), крупная цена со свечением, скидка и плашка экономии, «Где купить» (Steam — FunPay / Playerok / GGSell; Xbox — Microsoft Store; Epic — Epic Games Store; PlayStation — PlayStation Store; Nintendo — Nintendo eShop), «О игре», скриншоты с полноэкранным просмотром, метаданные (дата, жанры, разработчик, Metacritic, возрастной рейтинг, русский язык), «История цен» с мини-графиком, целевая цена, «Поделиться», «Обновить цену». Для Xbox — платформы Xbox/PC и издания; для PlayStation — PS5/PS4, издания и PS Plus; для Nintendo — Nintendo Switch / Switch 2 и Nintendo Switch Online.
-- **Избранное** (Room v5): сортировка, ручная проверка цен, импорт вишлиста Steam, изменение цены с момента добавления, целевая цена, цена маркетплейса для игр Steam «Недоступно в РФ».
+- **Экран игры**: обложка 16:9 (с заглушкой-буквой), крупная цена со свечением, скидка и плашка экономии, «Где купить» (Steam — FunPay / Playerok / GGSell; Xbox — Microsoft Store; Epic — Epic Games Store; PlayStation — PlayStation Store; Nintendo — Nintendo eShop), «О игре», скриншоты с полноэкранным просмотром, метаданные (дата, жанры, разработчик, Metacritic, возрастной рейтинг, русский язык), **«История цен» с Canvas-графиком и статистикой «Было / Стало / Минимум / Средняя»** (только точки в валюте игры, до 20 последних), **«Моя оценка»** (звёзды 1–5 и заметка до 500 символов, локально в Room v6), целевая цена, «Поделиться», «Обновить цену». Для Xbox — платформы Xbox/PC и издания; для PlayStation — PS5/PS4, издания и PS Plus; для Nintendo — Nintendo Switch / Switch 2 и Nintendo Switch Online.
+- **Избранное** (Room v6): сортировка, ручная проверка цен, импорт вишлиста Steam, изменение цены с момента добавления, целевая цена, цена маркетплейса для игр Steam «Недоступно в РФ», **экспорт в CSV и JSON** (через системный chooser), бейдж «Моя оценка: N/5» на карточках.
 - **Уведомления**: снижение цены и достижение целевой цены; фоновая проверка WorkManager ~каждые 6 часов; ручной запуск в избранном; выключаются в «О приложении».
-- **Виджет** на домашний экран: до 5 игр избранного активной площадки с ценами и скидками.
+- **Виджет** на домашний экран: **«Избранное»** — до 5 игр избранного активной площадки с ценами и скидками (WorkManager ~раз в 6 часов, ручное обновление из избранного).
+- **«Штаб» и автообновление**: шестерёнка «Поиска» открывает полноэкранный «Штаб» с тремя аккордеонами (иконки, последний апдейт, информация про меня); проверка обновлений по `version.txt` (JSON) при запуске раз в сутки и вручную, диалог «Доступно обновление», загрузка APK через `DownloadManager` и установка через `FileProvider` (`REQUEST_INSTALL_PACKAGES`); «Поделиться приложением».
 - **Пометка «Недоступно в РФ»**: карточка игры остаётся в списках и поиске, показывается цена в валюте региона (US, `$`) и пересчёт `≈ … ₽` по курсу ЦБ РФ; у Steam в «Где купить» — «Недоступно в Steam РФ (ограничение издателя)» и цены маркетплейсов FunPay / Playerok / GGSell; у Xbox/Epic/PlayStation/Nintendo — без сторонних маркетплейсов.
 - **Экран загрузки SXPNE**: неоновая планета (атмосфера, континенты, облака, сетка, терминатор) с орбитой, передней дугой и пятью спутниками-логотипами площадок (Steam, Xbox, PlayStation, Nintendo, Epic Games), мерцающие звёзды и туманности, логотип SXPNE, подпись и копирайт.
 
@@ -261,31 +275,35 @@ AppNavigation
 app/src/main/java/com/kofe/steampricetracker/
 ├── data/
 │   ├── api/          # DTO и Retrofit-клиент Steam (search/results с maxprice, appdetails, поиск, вишлист)
-│   ├── local/        # Room v5: избранное, история цен, история поиска (по площадкам); CatalogCache
+│   ├── local/        # Room v6: избранное, история цен, история поиска (по площадкам), game_ratings; CatalogCache
 │   ├── marketplace/  # FunPaySource, PlayerokSource, GgselSource, MarketplaceService
+│   ├── export/       # FavoritesExport (CSV/JSON избранного)
+│   ├── update/       # UpdateInfo (JSON version.txt), UpdateRepository (3 зеркала), UpdateDownloadManager (DownloadManager + FileProvider)
 │   └── repository/   # SteamRepository (фасад), XboxRepository, EpicRepository, PlayStationRepository, NintendoRepository,
 │                     # DealsRepository (Раздачи, TTL 10 мин), RateRepository (курс ЦБ)
-├── domain/           # PriceMonitor; модели Game, GamePlatform, CatalogModels (жанры/фильтры), Money
+├── domain/           # PriceMonitor; модели Game, GamePlatform, CatalogModels (жанры/фильтры), Money, PriceHistoryStats, TopDeal
 ├── notifications/    # NotificationHelper
 ├── widget/           # PriceWidgetProvider (стили Steam/Xbox/Epic/PlayStation/Nintendo)
 ├── work/             # PriceCheckWorker
 ├── ui/
-│   ├── components/   # FilterSheetDialog, GameCard, Glass, PlatformSwitcher, Skeleton, ExtraChip/PlatformToggleChip/ExtraRefreshPill
-│   ├── screens/      # Splash (SXPNE: планета + орбита), Search, Catalog, Favorites, Details,
+│   ├── components/   # FilterSheetDialog, GameCard, Glass, PlatformSwitcher, Skeleton, UpdateAvailableDialog, ExtraChip/PlatformToggleChip/ExtraRefreshPill
+│   ├── screens/      # Splash (SXPNE: планета + орбита), Search, Catalog, Favorites, Details, Staff («Штаб»: 3 аккордеона),
 │   │                 # DealsScreen (+DealsViewModel), BudgetScreen (+BudgetViewModel), CompareScreen (+CompareViewModel)
 │   ├── navigation/   # NavHost и плавающая нижняя панель (7 вкладок в скролле; «Раздачи», «Steam vs Epic», «Бюджет» — глобальные без PlatformSwitcher)
+│   ├── ShareUtils.kt # shareGame / shareApp / shareFavoritesFile / gameStoreUrl
 │   └── theme/        # Палитры площадок (Steam/Xbox/Epic/PlayStation/Nintendo)
 ├── AppContainer.kt   # DI вручную, миграции Room, интерцептор магазина
-├── MainViewModel.kt  # дочерние VM для каждой площадки, прогрев каталогов
-└── MainActivity.kt
+├── MainViewModel.kt  # дочерние VM для каждой площадки, прогрев каталогов, проверка обновлений
+└── MainActivity.kt   # onResume → UpdateDownloadManager.onAppForeground (продолжение установки после настроек)
 ```
 
-## База данных (Room, версия 5)
+## База данных (Room, версия 6)
 
 - `favorites` — избранное: цены, скидка, регион, `targetPriceCents`, `addedPriceCents`, снимок маркетплейса, `lastNotifiedPriceCents`, `platform` (STEAM/XBOX/EPIC/PLAYSTATION/NINTENDO), `productId` (ProductId Microsoft Store, `namespace:offerId` Epic, productId PlayStation, NSUID Nintendo).
 - `price_history` — снимки цен.
 - `search_history` — недавние запросы с `platform`.
-- Миграции: `1→2`, `2→3`, `3→4`, `4→5` (площадка и productId в избранном, пересоздание истории поиска с platform).
+- `game_ratings` — локальные оценки игр (1.8.0): `appId` (PK), `rating` 1–5, `note` (до 500 символов), `updatedAt`.
+- Миграции: `1→2`, `2→3`, `3→4`, `4→5` (площадка и productId в избранном, пересоздание истории поиска с platform), `5→6` (`CREATE TABLE IF NOT EXISTS game_ratings`).
 
 ## Сборка и запуск
 
@@ -306,8 +324,8 @@ cd C:\KOFE
 ```
 
 - Debug APK: `app\build\outputs\apk\debug\app-debug.apk`.
-- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.7.0, `versionCode 13`.
-- Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (31 тест, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
+- Release APK: `app\build\outputs\apk\release\app-release.apk`; готовый файл для Releases лежит в `release\SXPNE.apk` (вне публичного репозитория) — версия 1.8.0, `versionCode 14`.
+- Юнит-тесты: `.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain` (45 тестов, отчёт — `app\build\reports\tests\testDebugUnitTest\index.html`).
 - Release подписывается keystore `sxpne-release.jks` (alias `sxpne`, подпись CN=SXPNE, не debug). Keystore, пароли и публичные ключи магазинов лежат в `local.properties` (файл в `.gitignore`, в Git и публичный репозиторий не попадают): `sxpne.storeFile`, `sxpne.storePassword`, `sxpne.keyAlias`, `sxpne.keyPassword`, `sxpne.algoliaAppId`, `sxpne.algoliaApiKey`, `sxpne.psHashSearch`, `sxpne.psHashGrid`, `sxpne.psHashCta`. В `build.gradle.kts` и коде секретов нет — только чтение этих свойств (`BuildConfig.ALGOLIA_*`, `BuildConfig.PS_HASH_*`).
 
 ## Защита релиза
@@ -321,13 +339,24 @@ cd C:\KOFE
 
 ## Репозиторий и релиз
 
-- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore` и `screenshots/` (30 PNG: 28 с водяными знаками + 2 новых 1.7.0 без водяных знаков). Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.7.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6312456 байт, versionCode 13, versionName 1.7.0, CN=SXPNE, SHA-256 `9435EEA55674251B8AA6725771430E5128FA3EF6C52C55826EC39BE6DF9B6D8D`).
+- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore`, `version.txt` и `screenshots/`. Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
+- **`version.txt`** (1.8.0) — JSON в корне репозитория: `versionCode` (14), `versionName` («1.8.0»), `apkUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v1.8.0/SXPNE.apk`), `changelog` (список изменений строками), `date` (`2026-12-20`). По нему приложение проверяет обновления; при публикации новой версии достаточно обновить `versionCode`/`versionName`/`apkUrl`/`changelog`/`date`.
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.8.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6329792 байт, versionCode 14, versionName 1.8.0, CN=SXPNE, SHA-256 `086862779F39CEA79374FAF870AE0DAA945A7C76AB0CE0749D6F29911956FC67`).
 
 ## Проверка
 
-Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.7.0 (versionCode 13)** и debug во время разработки:
+Проверено на **TECNO KG5n** (Android 11, 720×1600), release-сборка **1.8.0 (versionCode 14)** и debug во время разработки:
 
+- **1.8.0 · Тесты**: `:app:testDebugUnitTest :app:assembleRelease` — **45 тестов** в 9 классах, 0 падений, 0 ошибок (`build66.log`; до удаления виджета «Сегодняшние скидки» было 48 тестов в 10 классах — `build65.log`); добавлены `UpdateInfoTest` (4 — парсинг `version.txt`, сравнение `versionCode`, битый JSON), `FavoritesExportTest` (3 — CSV с BOM и `;`, экранирование, JSON), `PriceHistoryStatsTest` (3 — было/стало/минимум/средняя, фильтр валюты).
+- **1.8.0 · Release**: подписанный APK **6329792 байт** (6,04 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.8.0, versionCode 14, minSdk 24, targetSdk 35, CN=SXPNE, SHA-256 `086862779F39CEA79374FAF870AE0DAA945A7C76AB0CE0749D6F29911956FC67`) установлен поверх предыдущей сборки 1.8.0 на TECNO KG5n (`install -r` — Success); запускается, `AndroidRuntime:E` в logcat — без ошибок. `aapt2 dump badging` подтверждает versionCode 14 / 1.8.0, разрешение `REQUEST_INSTALL_PACKAGES` и единственный виджет (`PriceWidgetProvider`); виджет «Сегодняшние скидки» удалён.
+- **1.8.0 · «Штаб» (TECNO KG5n)**: шестерёнка «Поиска» открывает полноэкранный «Штаб» — три аккордеона («Наши иконки», «Информация про последний апдейт», «Информация про меня»), состояние раскрытия сохраняется; в секции обновлений — «Текущая версия 1.8.0 (14)», кнопки «Проверить обновления» / «Открыть GitHub Releases»; «Открыть GitHub Releases» открывает страницу релизов, «Поделиться приложением» — системный chooser со ссылкой; нижняя кнопка больше не перекрывается системной полосой навигации. Смена иконки из сетки работает: выбор «Ледяная» → `cmd package resolve-activity` возвращает `.AppIcon19`, возврат «Оранжевая» → `.AppIcon09`.
+- **1.8.0 · Проверка обновлений**: при отсутствии `version.txt` в репозитории (HTTP 404) «Штаб» показывает понятное сообщение «Не удалось проверить обновления. Проверьте подключение к интернету.»; повторный запуск приложения не падает.
+- **1.8.0 · Рейтинг и история цен (TECNO KG5n)**: на карточке Portal 2 — «Моя оценка» (4 звезды + заметка), «Сохранить» → «Оценка сохранена», «Удалить»; в результатах поиска у игры бейдж «Моя оценка: 4/5»; «История цен» — график и статистика.
+- **1.8.0 · Шаринг и экспорт (TECNO KG5n)**: «Поделиться» на карточке игры открывает системный chooser; Portal 2 добавлен в избранное сердечком; в «Избранном» меню «Действия» → «Экспорт в CSV» открывает chooser с файлом `sxpne_favorites_…_151727.csv`, «Экспорт в JSON» — с `.json`.
+- **1.8.0 · Каталоги 5 магазинов (TECNO KG5n)**: через лист «Площадка» проверены «Скидки» Steam (50 из 104722), Xbox (зелёная палитра, цены в $), Epic (40 из 2309, белая палитра), PlayStation (50 из 4189, голубая палитра), Nintendo (50 из 6601, красная палитра); карточки с бейджем магазина, скидкой, старой/новой ценой и кнопками «Поделиться» / сердечко.
+- **1.8.0 · Виджет «Сегодняшние скидки» удалён по просьбе (TECNO KG5n)**: виджет «Топ-3» и его код (`DealsWidgetProvider`, `DealsWidgetWorker`, `DealsWidgetCache`, `TopDealsRepository`, `TopDeal`, layout/строки/бейджи, приёмник в манифесте, правило R8) удалены; после обновления APK лаунчер снял виджет с рабочего стола сам (`dumpsys appwidget` — остался только `PriceWidgetProvider`), приложение запускается без ошибок (`build66.log`).
+- **1.8.0 · Исправлено при проверке**: заголовок «Избранное» переносился на две строки, когда в шапке есть кнопки «Сортировка» и «Ещё» — шапка перестроена (переключатель площадок и кнопки в первой строке, заголовок во всю ширину ниже, `maxLines = 1`, `ellipsis`); в «Штабе» добавлен `navigationBarsPadding` (сборка `build64.log` / `build65.log`).
+- **1.8.0 · Ограничение проверки автообновления**: `version.txt` в публичном репозитории на момент проверки ещё не опубликован (404 по всем трём зеркалам, проверено и с ПК), а телефонная сеть периодически недоступна через VPN, поэтому диалог «Доступно обновление», скачивание APK через `DownloadManager` и установка через `FileProvider`/`REQUEST_INSTALL_PACKAGES` на устройстве end-to-end не проверены — проверены юнит-тесты парсера (`UpdateInfoTest`), состояние ошибки в «Штабе» и сборка.
 - **1.7.0 · Тесты**: `:app:testDebugUnitTest` — 35 тестов, 0 падений, 0 ошибок (`build60.log`; первый прогон `build50.log` не собрался из-за неисчерпывающего `when` по экранам — исправлено).
 - **1.7.0 · Release**: `:app:assembleRelease` — `BUILD SUCCESSFUL` (`build60.log`); подписанный APK 6312456 байт (6.02 МБ, `minifyEnabled` + `shrinkResources`, `isDebuggable = false`, versionName 1.7.0, versionCode 13, minSdk 24, CN=SXPNE) установлен поверх 1.6.5 на TECNO KG5n.
 - **1.7.0 · Adaptive-иконки и меню выбора (TECNO KG5n, build60)**: шестерёнка в правом верхнем углу «Поиска» открывает диалог `IconPickerDialog` — тёмная карточка по центру, сетка 4 в ряд (5 рядов), превью 52 dp, подписи читаются, активная иконка подсвечена и с галочкой, подсказка «Иконка обновится на главном экране в течение нескольких секунд». Все 20 вариантов — adaptive-icon: `background` `#0A0A0A`, `foreground` PNG 432×432 с полной плиткой, вписанной в центральные 72 dp из 108 dp (288×288 px), `monochrome` (`ic_appicon_mono.png`) для Android 13+. На главном экране TECNO KG5n SXPNE отображается с иконкой «Мятная» (`.AppIcon12») ровно в том же масштабе и размере, что и превью в меню (не увеличена и не обрезана); ошибок `com.kofe` в crash-буфере нет. Скриншоты: `screenshots/icon-picker-1.7.0.png`, `screenshots/home-icon-1.7.0.png`.
@@ -383,10 +412,18 @@ cd C:\KOFE
   - **Избранное** (Room v5) и навигация: вкладка открывается, переключатель площадок S/X/E/P/N на основной вкладке «Избранное» на месте; `AndroidRuntime:E` в logcat — без ошибок.
 - **Release 1.4**: подписанный APK (2,15 МБ, `minifyEnabled` + `shrinkResources`, versionCode 5), установлен поверх предыдущей сборки 1.4 (та же подпись) на TECNO KG5n.
 
-Фактические скриншоты (папка `screenshots/`; первые 2 строки — новые 1.7.0 без водяных знаков, далее 1.5/1.4/1.3 с водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev»):
+Фактические скриншоты (папка `screenshots/` — 37 PNG; новые 1.8.0 и 1.7.0 без водяных знаков, 1.5/1.4/1.3 — с водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev»):
 
 | Файл | Что на нём |
 |---|---|
+| `staff-1.8.0.png` | 1.8.0 · Экран «Штаб» из шестерёнки «Поиска»: три аккордеона, раскрыта секция «Наши иконки» (сетка 20 иконок 4 в ряд, активная «Оранжевая» подсвечена и с галочкой) |
+| `staff-update-1.8.0.png` | 1.8.0 · «Штаб»: секция «Информация про последний апдейт» — «Текущая версия 1.8.0 (14)», кнопки «Проверить обновления» и «Открыть GitHub Releases», ниже «Информация про меня» и «Поделиться приложением» |
+| `details-rating-1.8.0.png` | 1.8.0 · Экран игры: блок «Моя оценка» — звёзды 1–5 и заметка, «Сохранить» / «Удалить» |
+| `details-price-history-1.8.0.png` | 1.8.0 · «История цен»: график-спайклайн, период и показатели «Было / Стало / Минимум / Средняя» |
+| `search-rating-share-1.8.0.png` | 1.8.0 · Поиск Steam (Portal 2): бейдж «Моя оценка: 4/5», кнопки «Поделиться» и сердечко на карточке |
+| `favorites-header-1.8.0.png` | 1.8.0 · «Избранное»: исправленная шапка (переключатель площадок и кнопки в первой строке, заголовок в одну строку), карточка с оценкой и «Поделиться» |
+| `favorites-export-csv-1.8.0.png` | 1.8.0 · «Избранное» → «Действия» → «Экспорт в CSV»: системный chooser с файлом `sxpne_favorites_….csv` |
+
 | `icon-picker-1.7.0.png` | 1.7.0 · Компактное меню «Иконка приложения»: сетка 4×5 из 20 adaptive-иконок, подписи, галочка на активной, подсказка об обновлении в течение нескольких секунд |
 | `home-icon-1.7.0.png` | 1.7.0 · Главный экран TECNO KG5n: SXPNE с иконкой «Мятная» (`.AppIcon12`) — полная фотография (ключ с лупой, свечение) в одном размере с соседними стандартными иконками, масштаб совпадает с превью в меню |
 | `search-all-regions.png` | 1.5 · «Поиск» Steam по RU+US: Cyberpunk 2077 и Phantom Liberty — «Недоступно в РФ», `17,99 $`, `≈ 1 501 ₽`, старая цена |
@@ -432,6 +469,10 @@ cd C:\KOFE
 - Nintendo: регион US, цены в долларах; Algolia-индекс — публичный поисковый индекс nintendo.com (search-only ключ); жанры фильтруются только по кодам `gameGenres.code`, часть старых игр может не иметь жанра/обложки; «Nintendo Switch Online» — это признак наличия функций NSO (`nsoFeatures`), а не подписка-каталог; сортировка по цене/скидке — по загруженной странице; `api.ec.nintendo.com` и `assets.nintendo.com` могут быть недоступны из отдельных сетей.
 - Постраничный поиск Steam отдаёт HTML внутри JSON (`results_html`) — при изменении разметки экран покажет ошибку с кнопкой «Повторить».
 - Фоновая проверка WorkManager не гарантирует точное время (Doze/энергосбережение).
+- **Автообновление (1.8.0)**: проверка идёт по `version.txt` в публичном репозитории (три зеркала: raw.githubusercontent.com, jsDelivr, githack); пока файл не опубликован или сеть/VPN недоступна, «Штаб» показывает сообщение об ошибке. Автопроверка при запуске — не чаще раза в сутки, ручная — всегда. Скачивание — только по HTTPS через `DownloadManager`, установка — системным установщиком через `FileProvider`; на Android 8+ нужно разрешение «Установка неизвестных приложений» для SXPNE, после его выдачи установка продолжается при возврате в приложение (`onAppForeground`).
+
+- **График истории цен (1.8.0)**: строится по накопленным точкам `price_history` в валюте игры (у Steam-игр «Недоступно в РФ» региональные `$` в график не попадают); у недавно добавленных игр точек мало, поэтому статистика «Средняя»/«Минимум» информативна по мере накопления истории.
+- **Рейтинг игр (1.8.0)**: локальный (таблица `game_ratings`, Room v6), не синхронизируется между устройствами и никуда не отправляется; заметка — до 500 символов.
 - FunPay/Playerok/GGSell — неофициальные источники (парсинг), только для Steam-игр «Недоступно в РФ»; автопокупка и оплата не реализованы.
 - Иконка: 20 вариантов из `C:\KOFE\icons` (базовая + 19 цветовых). `drawable-nodpi/ic_appicon_fg_vNN.png` — foreground 432×432: полная плитка вписана в центральные 288×288 (72 dp из 108 dp), `drawable-nodpi/ic_appicon_vNN.png` — превью 192×192 для меню выбора (та же фотография в скруглённой плитке), `drawable-nodpi/ic_appicon_mono.png` — monochrome-слой, `mipmap-anydpi-v26/ic_launcher_vNN.xml` — adaptive-icon (`@color/ic_launcher_background` #0A0A0A), `mipmap-*/ic_launcher_vNN.png` — legacy 48–192 px. Переключение — `activity-alias` `AppIcon00…AppIcon19`, `AppIconManager` (`setComponentEnabledSetting` с `DONT_KILL_APP`); выбор в `SharedPreferences` (`settings.app_icon_variant`).
 
