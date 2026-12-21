@@ -105,8 +105,8 @@ func parsePriceString(_ raw: String?) -> (cents: Int, currency: String)? {
     guard let number = firstGroup(in: s, pattern: "(\\d[\\d\\s\\u00A0\\u202F.,]*)") else { return nil }
     var cleaned = number
         .replacingOccurrences(of: " ", with: "")
-        .replacingOccurrences(of: "\u00A0", with: "")
-        .replacingOccurrences(of: "\u202F", with: "")
+        .replacingOccurrences(of: "\u{00A0}", with: "")
+        .replacingOccurrences(of: "\u{202F}", with: "")
     let lastComma = cleaned.lastIndex(of: ",")
     let lastDot = cleaned.lastIndex(of: ".")
     if lastComma != nil && lastDot != nil {
