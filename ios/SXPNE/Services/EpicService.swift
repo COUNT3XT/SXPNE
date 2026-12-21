@@ -153,7 +153,7 @@ final class EpicService {
         let namespace = parts[0]
         let offerId = parts[1]
         if let ruGP = try await runOffer(namespace: namespace, offerId: offerId, country: "RU", locale: "ru-RU").flatMap({ parseOffer($0, detailed: true) }) {
-            if ruGP.regionRestricted, let usOffer = try? await runOffer(namespace: namespace, offerId: offerId, country: "US", locale: "en-US"), let us = usOffer.flatMap({ parseOffer($0, detailed: true) }) {
+            if ruGP.regionRestricted, let usOffer = try? await runOffer(namespace: namespace, offerId: offerId, country: "US", locale: "en-US"), let us = parseOffer(usOffer, detailed: true) {
                 var g = ruGP
                 g.priceText = us.priceText
                 g.originalPriceText = us.originalPriceText
@@ -182,7 +182,7 @@ final class EpicService {
                 continue
             }
             let parts = ref.components(separatedBy: ":")
-            guard parts.count >= 2, let offer = try? await runOffer(namespace: parts[0], offerId: parts[1], country: "US", locale: "en-US"), let us = offer.flatMap({ parseOffer($0, detailed: false) }) else {
+            guard parts.count >= 2, let offer = try? await runOffer(namespace: parts[0], offerId: parts[1], country: "US", locale: "en-US"), let us = parseOffer(offer, detailed: false) else {
                 result.append(game)
                 continue
             }
