@@ -1,12 +1,20 @@
-# SXPNE — цены и скидки Steam · Xbox · PlayStation · Nintendo · Epic Games Store (Android)
+# SXPNE — цены и скидки Steam · Xbox · PlayStation · Nintendo · Epic Games Store (Android + iOS)
 
-Android-приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе (Jetpack Compose, Material 3).
+Приложение для поиска игр, отслеживания цен и скидок сразу в пяти магазинах — **Steam**, **Xbox (Microsoft Store)**, **PlayStation Store**, **Nintendo eShop** и **Epic Games Store** — в едином тёмном «стеклянном» интерфейсе. Android-версия — Jetpack Compose / Material 3; iOS-версия (первая, 1.0.0) — SwiftUI.
 
-Версия: **1.9.0** (`versionCode 15`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`).
+Версии: **Android — 2.0.0** (`versionCode 16`), `minSdk 24` (Android 7.0), `targetSdk 35`, release-сборка с R8 (`minifyEnabled` + `shrinkResources`); **iOS — 1.0.0** (iOS 16.0+, `com.blackboxdev.sxpne`, unsigned IPA из GitHub Actions, исходники — в папке [`ios/`](ios)).
 
 > **© 2026 BLACKBOX DEV · SXPNE. Все права защищены.**
-> Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
+> Исходный код Android закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE.
 > Полный текст лицензии — в файле [`LICENSE`](LICENSE) (проприетарная лицензия, all rights reserved / proprietary; не MIT/Apache).
+
+## Что нового в 2.0.0
+
+- **Быстрая проверка обновлений**: `UpdateRepository` опрашивает все три зеркала `version.txt` (raw.githubusercontent.com, jsDelivr, githack) **параллельно** и берёт первый ответивший; у запроса обновления свой быстрый HTTP-клиент с таймаутами 5 с на соединение, 6 с на чтение и 8 с на весь вызов. Вместо долгого «Проверяем…» при недоступной сети сообщение появляется через несколько секунд, а при рабочей сети «У вас последняя версия» — мгновенно.
+- **Поддержка по почте**: в «Настройках» под кнопкой «Написать в поддержку» (Telegram) добавлена кнопка **«Написать на почту»** — открывает почтовое приложение (`mailto:stasav4enko999@gmail.com?subject=SXPNE%202.0.0%20поддержка`, `SupportContacts.MAILTO_URL`). Онлайн-чата, аккаунтов, Firebase и бэкенда по-прежнему нет.
+- **Баннер «Что нового в SXPNE 2.0.0»** при первом запуске после обновления (`WhatsNew`, список изменений 2.0.0 и 1.9.0).
+- **Версия**: **2.0.0** (`versionCode 16`), релиз **v2.0.0**. Остальное как в 1.9.0 (5 магазинов, 3 глобальные вкладки, «Настройки», автообновление по `version.txt`, график истории цен, целевая цена, «Исторический минимум», локальный рейтинг, виджет избранного, Room v6, R8/CN=SXPNE, 53 юнит-теста).
+- **iOS 1.0.0 (первый выпуск)**: приложение SXPNE для iPhone (SwiftUI, iOS 16.0+) с теми же пятью площадками, поиском, каталогами «Новинки»/«Скидки» с фильтрами, глобальными вкладками «Раздачи», «Steam vs Epic», «Бюджет», карточкой игры, избранным, историей цен, целевой ценой, локальными уведомлениями и рейтингом. Неподписанный `SXPNE.ipa` собирается GitHub Actions (`.github/workflows/ios-build.yml`) и приложен к релизу **v2.0.0**. Виджета на iOS в первой версии нет. Подробности — в разделе [«iOS (2.0.0)»](#ios-200).
 
 ## Что нового в 1.9.0
 
@@ -350,9 +358,9 @@ cd C:\KOFE
 
 ## Репозиторий и релиз
 
-- В публичном репозитории лежат только: `README.md`, `LICENSE`, `.gitignore`, `version.txt` и `screenshots/`. Исходники (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE».
-- **`version.txt`** (1.9.0) — JSON в корне репозитория: `versionCode` (15), `versionName` («1.9.0»), `apkUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v1.9.0/SXPNE.apk`), `changelog` (список изменений строками), `date` (`2026-12-20`). По нему приложение проверяет обновления; при публикации новой версии достаточно обновить `versionCode`/`versionName`/`apkUrl`/`changelog`/`date`.
-- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v1.9.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6329788 байт, versionCode 15, versionName 1.9.0, CN=SXPNE, SHA-256 `1AC2381CA8BC30C61060354942D951DD8F670AE95111C7A0604957660ED7E281`). Промежуточный релиз `v1.8.1` с GitHub удалён (versionCode 15 у 1.9.0).
+- В публичном репозитории лежат: `README.md`, `LICENSE`, `.gitignore`, `version.txt`, `screenshots/`, а с 2.0.0 — исходники iOS (`ios/`) и workflow сборки IPA (`.github/workflows/ios-build.yml`). Исходники Android (`app/src`, `app/build.gradle.kts`, `gradle/`, `proguard-rules.pro`) не публикуются. «Исходный код Android закрыт, публикуется только APK и описание. Копирование/декомпиляция запрещены. © 2026 BLACKBOX DEV · SXPNE». Публичные клиентские идентификаторы магазинов (Algolia, persisted-query хэши PlayStation) в исходники не попадают — в сборку iOS они подставляются из Secrets GitHub Actions. Исходники iOS по условию задачи «в том же репозитории» лежат в публичном репозитории; чтобы закрыть и их, репозиторий нужно сделать приватным (тогда перестанут работать публичные ссылки автообновления Android).
+- **`version.txt`** (2.0.0) — JSON в корне репозитория: `versionCode` (16), `versionName` («2.0.0»), `apkUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v2.0.0/SXPNE.apk`), `iosUrl` (`https://github.com/COUNT3XT/SXPNE/releases/download/v2.0.0/SXPNE.ipa`), `changelog` (список изменений строками), `date` (`2026-12-21`). По нему Android-приложение проверяет обновления; при публикации новой версии достаточно обновить `versionCode`/`versionName`/`apkUrl`/`iosUrl`/`changelog`/`date`.
+- APK не хранится в корне репозитория и не коммитится (`*.apk`, `/release/` в `.gitignore`); он публикуется только как ассет **GitHub Releases**: тег **`v2.0.0`**, файл **`SXPNE.apk`** (локальная копия — `C:\KOFE\release\SXPNE.apk`, 6329788 байт, versionCode 16, versionName 2.0.0, CN=SXPNE, SHA-256 `BAFE8428BD918C08E9A310F4DB2523DDB26FF9CF9D005CDBA3E356D2B015A6C1`) и **`SXPNE.ipa`** (unsigned, iOS 1.0.0, собран GitHub Actions). Предыдущий релиз — `v1.9.0` (`SXPNE.apk`, versionCode 15).
 
 ## Проверка
 
@@ -427,7 +435,7 @@ cd C:\KOFE
   - **Избранное** (Room v5) и навигация: вкладка открывается, переключатель площадок S/X/E/P/N на основной вкладке «Избранное» на месте; `AndroidRuntime:E` в logcat — без ошибок.
 - **Release 1.4**: подписанный APK (2,15 МБ, `minifyEnabled` + `shrinkResources`, versionCode 5), установлен поверх предыдущей сборки 1.4 (та же подпись) на TECNO KG5n.
 
-Фактические скриншоты (папка `screenshots/` — 43 PNG; новые 1.9.0, 1.8.0 и 1.7.0 без водяных знаков, 1.5/1.4/1.3 — с водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev»):
+Фактические скриншоты (папка `screenshots/` — 50 PNG; новые 2.0.0, 1.9.0, 1.8.0 и 1.7.0 без водяных знаков, 1.5/1.4/1.3 — с водяными знаками «SXPNE · BLACKBOX DEV · @mister/dev»):
 
 | Файл | Что на нём |
 |---|---|
@@ -475,6 +483,25 @@ cd C:\KOFE
 | `nintendo-specials.png` | Nintendo «Скидки» (50 из 6442) |
 | `nintendo-filter-genre-sheet.png` | Nintendo: лист «Жанр» |
 | `nintendo-details.png` | Карточка игры Nintendo: обложка, скидка −90%, жанры, платформы, скриншоты |
+| `whats-new-2.0.0.png` | 2.0.0 · Баннер «Что нового в SXPNE 2.0.0» при первом запуске после обновления |
+| `settings-2.0.0.png` | 2.0.0 · «Настройки»: «У вас последняя версия», блок «Информация про меня», копирайт, кнопки «Написать в поддержку» (Telegram) и «Написать на почту» |
+| `steam-specials-2.0.0.png` | 2.0.0 · Steam «Скидки»: шапка, чипы фильтров, карточки с обложкой 16:9, бейджем S, скидкой, «экономией» и сердечком |
+| `deals-2.0.0.png` | 2.0.0 · «Раздачи»: бесплатные игры Epic Games, Steam и GOG, чипы источников, таймеры и кнопка «Забрать» |
+| `budget-2.0.0.png` | 2.0.0 · «Бюджет»: «Цена до 1000 ₽», чипы площадок, курс ЦБ РФ, список скидок до суммы |
+| `compare-2.0.0.png` | 2.0.0 · «Steam vs Epic»: скидки обоих магазинов, строки «Steam: … / Epic: Нет в Epic» |
+| `details-2.0.0.png` | 2.0.0 · Карточка игры Bodycam: −25%, «Исторический минимум», цены, «Экономия ≈ 300 ₽», жанры, «Русский язык», скриншоты, «Целевая цена, ₽» и «Моя оценка» |
+
+## iOS (2.0.0)
+
+Первая iOS-версия SXPNE (SwiftUI, iOS 16.0+) выпущена в том же репозитории и том же релизе **v2.0.0** — ассет **`SXPNE.ipa`** (unsigned). Исходники лежат в папке [`ios/`](ios) и не смешиваются с Android-проектом `app/`; подробности — в [`ios/README.md`](ios/README.md).
+
+- **Возможности**: 5 магазинов (Steam, Xbox, PlayStation, Nintendo, Epic Games Store), поиск, каталоги «Новинки»/«Скидки» с фильтрами (жанр, платформа/устройство, язык, цена, скидка, «Бесплатные», сортировка), глобальные вкладки «Раздачи», «Steam vs Epic», «Бюджет», карточка игры с историей цен (Swift Charts) и целевой ценой, избранное, локальные уведомления (UNUserNotificationCenter) и фоновое обновление цен (BGTaskScheduler, `com.blackboxdev.sxpne.refresh`), локальный рейтинг, настройки с поддержкой в Telegram и по почте. Виджета на iOS в первой версии нет.
+- **Архитектура**: SwiftUI, Swift Concurrency (`async`/`await`, `TaskGroup`), `URLSession` + `Codable`/`JSONSerialization`, Swift Charts, UserNotifications, BackgroundTasks; без сторонних зависимостей. Хранение — JSON-файлы в `Application Support/SXPNE` (избранное, история цен, рейтинги, настройки), кэш — память + `Caches/sxpne-cache` (TTL 5 мин — каталоги, 10 мин — раздачи, 6 ч — курс ЦБ, fallback — последний удачный снимок).
+- **Xcode-проект**: `ios/project.yml` (XcodeGen) → `SXPNE.xcodeproj`, Bundle ID `com.blackboxdev.sxpne`, `CFBundleDisplayName = SXPNE`, `MARKETING_VERSION = 1.0.0`, `CURRENT_PROJECT_VERSION = 1`, iOS 16.0+, `TARGETED_DEVICE_FAMILY = 1`, подпись отключена (`CODE_SIGNING_ALLOWED = NO`). `ios/Support/Info.plist`: `UIBackgroundModes = fetch`, `BGTaskSchedulerPermittedIdentifiers = [com.blackboxdev.sxpne.refresh]`, `UIUserInterfaceStyle = Dark`, портретная ориентация. Иконка приложения — 1024×1024 (`AppIcon.appiconset`).
+- **Сборка IPA**: workflow **`.github/workflows/ios-build.yml`** на `macos-latest` — `brew install xcodegen` → подстановка публичных клиентских идентификаторов из секретов в `ios/SXPNE/Core/Secrets.generated.swift` (`SXPNE_ALGOLIA_APP_ID`, `SXPNE_ALGOLIA_API_KEY`, `SXPNE_PS_HASH_SEARCH`, `SXPNE_PS_HASH_GRID`, `SXPNE_PS_HASH_CTA` — в исходниках их нет) → `xcodegen generate` → `xcodebuild archive` для `generic/platform=iOS` с `CODE_SIGNING_ALLOWED=NO` → `Payload/SXPNE.app` упаковывается в **unsigned `SXPNE.ipa`** → артефакт **`SXPNE-ipa`** (и `xcodebuild-log` при ошибке); при событии `release` workflow прикрепляет `SXPNE.ipa` к релизу через `gh release upload`. Запускается на push в `main` с изменениями в `ios/` или workflow, на `release: published` и вручную. Android-сборка workflow не затрагивается.
+- **Установка**: Apple Developer не нужен. `SXPNE.ipa` переподписывается Apple ID на устройстве — через **AltStore** (файл в папку AltStore или «My Apps → +») или **MobAI**; подпись действует **7 дней**, затем продлевается. Нужен iPhone на iOS 16.0+.
+- **`version.txt`**: к полям Android-автообновления добавлено `iosUrl` (ссылка на `SXPNE.ipa` релиза v2.0.0); Android-парсер `UpdateInfo` игнорирует неизвестные ключи (`ignoreUnknownKeys = true`), автообновление Android не меняется.
+- **Ограничения iOS**: раздачи — Epic, Steam и GOG (PS Plus/Game Pass без авторизации недоступны); Steam vs Epic — матчинг по точному нормализованному названию; PlayStation и Nintendo — регион US, цены в $ с пересчётом по ЦБ (без ключей из секретов поиск этих площадок показывает понятное сообщение); Xbox — цены в $, сортировка по цене/скидке локальная; фоновое обновление и пуши — по расписанию iOS (точное время не гарантируется; на бесплатной подписи push-уведомления могут не доставляться).
 
 ## Ограничения
 
